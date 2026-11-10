@@ -251,3 +251,58 @@ def test_it_declares_a_viewport_and_a_title(html):
     assert 'name="viewport"' in html
     assert "<title>Overstride measurement report" in html
     assert 'lang="en"' in html
+
+
+# ------------------------------------- Part B: how the error is worded ----
+
+def _row_b_figures():
+    b = load_budget()
+    return [c for c in b.cells if c.row == "B"]
+
+
+def test_no_plus_minus_precedes_a_row_b_figure(html):
+    """An MAE is not a symmetric band around the reading, so it never gets a
+    "±". Checked for every Row B cell, at every precision the page prints."""
+    for c in _row_b_figures():
+        for digits in (1, 2, 3):
+            fig = f"{c.value:.{digits}f}"
+            assert not re.search(r"±\s*(<[^>]+>\s*)*" + re.escape(fig), html), (
+                f"± precedes Row B {c.quantity} {c.limb} ({fig})")
+
+
+def test_the_reading_names_the_error_for_what_it_is(html):
+    assert html.count("typical error") >= 4
+    assert html.count("(mean absolute error, held-out lab footage)") == 4
+
+
+def test_the_error_graphic_is_labelled_as_the_interval_of_the_figure(html):
+    assert html.count('class="ubar"') == html.count('class="ubar-key"') == 4
+    assert "95% interval of that error figure" in html
+    assert "It is not a range of the angle." in html
+
+
+def test_the_corrected_offset_wording_is_the_one_shown(html):
+    assert "between-subject differences" in html
+    assert "4.5-9.7°" in html
+    assert "17% (knee) and 11% (thigh)" in html
+    assert "largely a per-subject offset" not in html
+
+
+def test_the_phone_row_says_unmeasured_not_refused(html):
+    assert "for phone footage the true error has not been measured" in html
+    assert "refuse" not in html.split('id="budget"')[1].split("</section>")[0]
+
+
+def test_the_camera_note_sits_under_the_reading_by_default(html):
+    from overstride.report import CAMERA_NOTE
+    reading = html.split('<section id="reading">')[1].split("</section>")[0]
+    assert CAMERA_NOTE in reading
+    assert html.index('class="readings"') < html.index(CAMERA_NOTE)
+
+
+def test_the_camera_note_is_dropped_only_for_the_measured_camera(clip):
+    from overstride.report import CAMERA_NOTE
+    res, _frames, checks = clip
+    out = render(res, strides=None, checks=checks, frames=None,
+                 measured_camera=True)
+    assert CAMERA_NOTE not in out

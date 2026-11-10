@@ -224,8 +224,10 @@ def test_the_unmeasured_table_is_stated_verbatim():
 
 def test_row_b_carries_both_measured_caveats():
     text = " ".join(ROW_B_CAVEATS)
-    assert "per-subject offset" in text
-    assert "NOT a removable one" in text
+    assert "between-subject differences" in text
+    assert "4.5-9.7°" in text
+    assert "not a removable offset" in text
+    assert "per-subject offset" not in text       # the overstated wording
     assert "17%" in text and "11%" in text
     assert "SHAPE is tracked well" in text
 

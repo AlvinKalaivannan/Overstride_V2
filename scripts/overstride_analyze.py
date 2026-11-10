@@ -118,6 +118,11 @@ def main(argv=None) -> int:
                     help="skip the resize to short side 600. This leaves the "
                          "condition the error budget was measured in, so the "
                          "report says so")
+    ap.add_argument("--measured-camera", action="store_true",
+                    help="assert the clip is from a calibrated lab "
+                         "machine-vision camera of the type the error was "
+                         "measured on. Without it the report states that "
+                         "the error is unmeasured for phone video")
     args = ap.parse_args(argv)
 
     near = normalize_side(args.near_side)
@@ -175,7 +180,8 @@ def main(argv=None) -> int:
 
     out = write_report(args.out, res, strides=strides, checks=pre + post,
                        budget=load_budget(), clip_name=args.clip.name,
-                       frames=frames)
+                       frames=frames,
+                       measured_camera=args.measured_camera)
     took = time.perf_counter() - t0
     print(f"\nwrote {out}  ({out.stat().st_size / 1024:.0f} KB) in "
           f"{took / 60:.1f} min  [{verdict(pre + post)}]")

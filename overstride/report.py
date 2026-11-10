@@ -280,10 +280,11 @@ def trace_svg(series: dict, title: str, y_label: str, x_label: str,
 
 
 def uncertainty_bar(value: float, ci, width: int = 180) -> str:
-    """The reading's interval, drawn to scale under the reading.
+    """The 95% interval of the error figure, drawn to scale from 0°.
 
-    The one piece of deliberate visual weight in the document: the interval is
-    seen, not read out of a parenthesis.
+    The dot is the typical error (MAE); the bar is the subject-bootstrap
+    interval OF THAT FIGURE -- not a range of the angle, and not a band
+    around the reading. Always rendered with its key (`ubar-key`) under it.
     """
     if ci is None or not np.isfinite(value):
         return ""
@@ -291,7 +292,8 @@ def uncertainty_bar(value: float, ci, width: int = 180) -> str:
     span = max(hi, value) * 1.15 or 1.0
     x = lambda v: 2 + (width - 4) * (v / span)          # noqa: E731
     return (f'<svg class="ubar" viewBox="0 0 {width} 16" role="img" '
-            f'aria-label="interval {lo:.2f} to {hi:.2f} degrees">'
+            f'aria-label="typical error {value:.2f} degrees; 95% interval of '
+            f'that figure {lo:.2f} to {hi:.2f} degrees">'
             f'<line class="ubar-axis" x1="2" y1="12" x2="{width - 2}" '
             f'y2="12"/>'
             f'<line class="ubar-span" x1="{x(lo):.1f}" y1="8" '
@@ -363,6 +365,9 @@ section{margin:2.4rem 0 0}
 .reading .err{margin:.55em 0 0;font-size:.84rem}
 .reading .err .n{font-family:var(--mono);font-variant-numeric:tabular-nums;
   color:var(--ink)}
+.ubar-key{margin:.25em 0 0;font-size:.74rem;color:var(--soft);max-width:34ch}
+.ubar-key .n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.camera-note{margin:1rem 0 0;font-size:.92rem;color:var(--caution)}
 .ubar{display:block;width:180px;max-width:100%;height:16px;margin:.2em 0 0}
 .ubar-axis{stroke:var(--rule);stroke-width:1}
 .ubar-span{stroke:var(--accent);stroke-width:2.5}
@@ -456,16 +461,19 @@ footer li{margin:.35em 0}
 
 def _reading_block(quantity_label: str, side: str, limb: str, peak,
                    spread, n_strides: int, quote, stride_ok: bool) -> str:
-    err = (f'<span class="n">±{_f(quote.cell.value)}°</span> '
-           f'measurement error, {quote.limb} limb '
-           f'<span class="n">{quote.ci_text}</span>'
+    err = (f'typical error <span class="n">{_f(quote.cell.value)}°</span> '
+           f'(mean absolute error, held-out lab footage), {quote.limb} limb'
            if quote.cell is not None else
            f'<span class="unmeasured">{UNMEASURED}</span>')
     bar = (uncertainty_bar(quote.cell.value, quote.cell.ci)
+           + f'<p class="ubar-key">Dot: the typical error. Bar: the 95% '
+             f'interval of that error figure, '
+             f'<span class="n">{quote.ci_text}</span>, across five held-out '
+             f'subjects. It is not a range of the angle.</p>'
            if quote.cell is not None else "")
     if stride_ok and n_strides:
         sub = (f"mean of {n_strides} stride{'s' if n_strides != 1 else ''}"
-               f"; stride-to-stride spread ±{_f(spread)}°")
+               f"; stride-to-stride SD {_f(spread)}°")
     else:
         sub = "highest value in the clip; strides were not segmented"
     return (
@@ -606,10 +614,22 @@ def _footer(clip: str, fps: float, n_frames: int, width: int, height: int,
 
 # ------------------------------------------------------------- the report --
 
+# Shown under the headline readout whenever the clip is not from the camera
+# type the error was measured on. A file cannot prove which camera made it,
+# so this is the DEFAULT; only an explicit `--measured-camera` removes it.
+CAMERA_NOTE = ("Error figures were measured on lab-camera footage. On phone "
+               "video the true error has not been measured.")
+
+
 def render(result, strides=None, checks=None, budget: Budget | None = None,
            clip_name: str = "clip", frames=None,
-           today: str | None = None) -> str:
+           today: str | None = None,
+           measured_camera: bool = False) -> str:
     """Build the whole HTML document as a string.
+
+    `measured_camera=True` asserts the clip comes from a calibrated lab
+    machine-vision camera of the type Row B was measured on; otherwise the
+    report carries `CAMERA_NOTE` directly under the reading.
 
     `result` is an `overstride.analyze.AnalysisResult`; `strides` an
     `overstride.strides.Strides` (None or `ok=False` falls back to per-frame
@@ -798,6 +818,7 @@ part of the reading, not a footnote to it.</p>
 <section id="reading">
 <h2>The reading</h2>
 <div class="readings">{"".join(blocks)}</div>
+{"" if measured_camera else f'<p class="camera-note">{_e(CAMERA_NOTE)}</p>'}
 {warn}
 </section>
 

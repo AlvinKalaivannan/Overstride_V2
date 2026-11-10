@@ -359,10 +359,10 @@ NOT_MEASURED = (
      f"footage exists for this pipeline. A faster clip gets Row B unchanged "
      f"plus this statement. Row C must not be used to adjust it."),
     ("phone or consumer footage, at any rate",
-     f"{UNMEASURED}, and this is the project's largest open gap "
-     f"(docs/REVIEW.md 7.5). MoVi's iPhone cameras ship no calibration and "
-     f"their sync cannot be verified, so the pipeline refuses to score them. "
-     f"No error figure applies to phone footage."),
+     f"{UNMEASURED}. Every error figure here was measured on a calibrated "
+     f"lab machine-vision camera, not a phone, so for phone footage the true "
+     f"error has not been measured. This is the project's largest open gap "
+     f"(docs/REVIEW.md 7.5)."),
     ("running faster than jogging, outdoors, on a treadmill, in low light",
      f"{UNMEASURED}."),
 )
@@ -370,11 +370,11 @@ NOT_MEASURED = (
 # What the user must be told alongside Row B. Both halves are measured, and
 # the second one is the correction committed on 2026-11-03.
 ROW_B_CAVEATS = (
-    "The error is largely a per-subject offset -- one sealed subject carried a "
-    "+0.56° knee bias and another +12.11° -- but it is NOT a "
-    "removable one: within-subject SD is 4.5-9.7°, and even an oracle "
-    "per-subject correction would cut MAE by only 17% (knee) and 11% (thigh), "
-    "leaving 4.8-7.0°.",
+    # Wording from results/phase15_sealed.md, "Correction, 2026-11-03".
+    "Bias explains the between-subject differences in error (r = 0.983 knee, "
+    "0.917 thigh), but the within-subject SD is 4.5-9.7°, so most of the "
+    "error is not a removable offset: even an oracle per-subject correction "
+    "would cut the error by only 17% (knee) and 11% (thigh).",
     "The SHAPE is tracked well -- knee r +0.77 to +0.92 -- so the trace's form "
     "is more trustworthy than its absolute level.",
 )

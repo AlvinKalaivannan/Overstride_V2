@@ -348,11 +348,11 @@ was downloaded, run once. MoVi PG1, 800×600, **30.000 fps**, side-on
 Corroborated at **n = 11** on all spent MoVi subjects (`results/phase15f.md`,
 diagnostic): knee near 8.68°, thigh near 5.69°, trunk near 5.93°.
 
-**Two things the user must be told alongside this row.** The error is largely a
-**per-subject offset** — one sealed subject carried a +0.56° knee bias and
-another +12.11° — but it is **not** a removable offset: the within-subject SD is
-**4.5–9.7°**, and even an oracle per-subject correction would cut MAE by only
-17% (knee) and 11% (thigh), leaving 4.8–7.0°
+**Two things the user must be told alongside this row.** Bias explains the
+**between-subject differences** in error (r = 0.983 knee, 0.917 thigh), but the
+within-subject SD is **4.5–9.7°**, so most of the error is **not** a removable
+offset: even an oracle per-subject correction would cut MAE by only 17% (knee)
+and 11% (thigh), leaving 4.8–7.0°
 (`results/phase15_sealed.md`, Correction 2026-11-03). And the **shape is tracked
 well** — knee r **+0.77 to +0.92** — so the trace's *form* is more trustworthy
 than its absolute level.
@@ -1010,7 +1010,7 @@ necessarily take the same number of steps.**
 | stride duration CV | 0.14 – 0.47 — **reported, never gated** |
 | subjects passing the self-check | **10 of 11** |
 
-**The one subject that failed its own check is `Subject_11`** — the subject
+**One subject failed its own check** — the same subject
 phase 15 had already excluded by a pre-registered check, reached here by a
 completely different route.
 
