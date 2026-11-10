@@ -32,12 +32,6 @@
       "n_frames_detected": 227,
       "n_frames_perfect_2d": 212,
       "fps_read_from_file": 30.0,
-      "level_camera_error_deg": {
-        "mean": -1.9331041018037542,
-        "sd": 1.539038537784296,
-        "min": -3.7300831964833407,
-        "max": 0.8913728691155564
-      },
       "arms": {
         "detected": {
           "near": {
@@ -232,12 +226,6 @@
       "n_frames_detected": 221,
       "n_frames_perfect_2d": 201,
       "fps_read_from_file": 30.0,
-      "level_camera_error_deg": {
-        "mean": -1.4183609142519078,
-        "sd": 1.7006258170252853,
-        "min": -3.742042609584576,
-        "max": 1.2777889567700405
-      },
       "arms": {
         "detected": {
           "near": {
@@ -432,12 +420,6 @@
       "n_frames_detected": 279,
       "n_frames_perfect_2d": 275,
       "fps_read_from_file": 30.0,
-      "level_camera_error_deg": {
-        "mean": -1.9243287458008818,
-        "sd": 1.847834801382263,
-        "min": -3.742314882040135,
-        "max": 1.8540280478935485
-      },
       "arms": {
         "detected": {
           "near": {
@@ -632,12 +614,6 @@
       "n_frames_detected": 238,
       "n_frames_perfect_2d": 210,
       "fps_read_from_file": 30.0,
-      "level_camera_error_deg": {
-        "mean": -1.7639992796980501,
-        "sd": 1.5564925215493353,
-        "min": -3.720469145281337,
-        "max": 0.8955274303611908
-      },
       "arms": {
         "detected": {
           "near": {
@@ -832,12 +808,6 @@
       "n_frames_detected": 157,
       "n_frames_perfect_2d": 154,
       "fps_read_from_file": 30.0,
-      "level_camera_error_deg": {
-        "mean": -1.9244673318029857,
-        "sd": 1.9365343447697343,
-        "min": -3.707694850858829,
-        "max": 1.606000686251075
-      },
       "arms": {
         "detected": {
           "near": {
@@ -1771,6 +1741,42 @@
       "hip_bias": -8.225277037151944,
       "thigh_bias_plus_trunk_bias": -8.22527703715195,
       "residual": 5.218048215738236e-15
+    }
+  },
+  "_per_subject_detail_removed": {
+    "date": "2026-11-10",
+    "rule": "MoVi per-subject values describing the participant or the recording were removed; per-subject error of the method is kept. Aggregates are across subjects, never keyed by one, and omitted at n < 3. See scripts/redact_movi_per_subject.py.",
+    "fields": {
+      "per_subject/<S>/level_camera_error_deg": {
+        "category": "camera tilt",
+        "n_subjects": 5,
+        "aggregate": {
+          "max": {
+            "min": 0.8914,
+            "median": 1.2778,
+            "max": 1.854,
+            "n": 5
+          },
+          "mean": {
+            "min": -1.9331,
+            "median": -1.9243,
+            "max": -1.4184,
+            "n": 5
+          },
+          "min": {
+            "min": -3.7423,
+            "median": -3.7301,
+            "max": -3.7077,
+            "n": 5
+          },
+          "sd": {
+            "min": 1.539,
+            "median": 1.7006,
+            "max": 1.9365,
+            "n": 5
+          }
+        }
+      }
     }
   }
 }

@@ -11,7 +11,6 @@
       "near_limb": "l",
       "n_frames": 206,
       "in_rule_set": true,
-      "thorax_shift_mm": 95.00517321254972,
       "grid": {
         "detected": {
           "original": {
@@ -167,7 +166,6 @@
       "near_limb": "l",
       "n_frames": 243,
       "in_rule_set": true,
-      "thorax_shift_mm": 68.17767717402906,
       "grid": {
         "detected": {
           "original": {
@@ -323,7 +321,6 @@
       "near_limb": "l",
       "n_frames": 432,
       "in_rule_set": true,
-      "thorax_shift_mm": 71.03611888550651,
       "grid": {
         "detected": {
           "original": {
@@ -479,7 +476,6 @@
       "near_limb": "r",
       "n_frames": 275,
       "in_rule_set": true,
-      "thorax_shift_mm": 87.72125754337446,
       "grid": {
         "detected": {
           "original": {
@@ -635,7 +631,6 @@
       "near_limb": "l",
       "n_frames": 441,
       "in_rule_set": false,
-      "thorax_shift_mm": 99.89495985978577,
       "grid": {
         "detected": {
           "original": {
@@ -791,7 +786,6 @@
       "near_limb": "r",
       "n_frames": 241,
       "in_rule_set": false,
-      "thorax_shift_mm": 75.89016576908418,
       "grid": {
         "detected": {
           "original": {
@@ -939,6 +933,24 @@
               },
               "mean": 10.95455558479177
             }
+          }
+        }
+      }
+    }
+  },
+  "_per_subject_detail_removed": {
+    "date": "2026-11-10",
+    "rule": "MoVi per-subject values describing the participant or the recording were removed; per-subject error of the method is kept. Aggregates are across subjects, never keyed by one, and omitted at n < 3. See scripts/redact_movi_per_subject.py.",
+    "fields": {
+      "subjects/<S>/thorax_shift_mm": {
+        "category": "body geometry",
+        "n_subjects": 6,
+        "aggregate": {
+          "value": {
+            "min": 68.1777,
+            "median": 81.8057,
+            "max": 99.895,
+            "n": 6
           }
         }
       }

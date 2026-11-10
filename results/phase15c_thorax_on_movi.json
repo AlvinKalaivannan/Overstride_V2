@@ -14,56 +14,49 @@
       "dist_to_THORAX_mm": 79.56938928608537,
       "dist_to_CLAV_mm": 144.35906870414755,
       "sag_offset_vs_THORAX_deg": -5.701191737840137,
-      "sag_offset_vs_CLAV_deg": -16.213274386756254,
-      "THORAX_to_CLAV_mm": 94.97423859821558
+      "sag_offset_vs_CLAV_deg": -16.213274386756254
     },
     "Subject_10": {
       "n_frames": 243,
       "dist_to_THORAX_mm": 75.6495137356018,
       "dist_to_CLAV_mm": 100.75577615498132,
       "sag_offset_vs_THORAX_deg": -1.7674966097969123,
-      "sag_offset_vs_CLAV_deg": -9.136341828024886,
-      "THORAX_to_CLAV_mm": 68.17767717402906
+      "sag_offset_vs_CLAV_deg": -9.136341828024886
     },
     "Subject_11": {
       "n_frames": 249,
       "dist_to_THORAX_mm": 77.88533463480101,
       "dist_to_CLAV_mm": 133.73219218192705,
       "sag_offset_vs_THORAX_deg": -0.5567490095824107,
-      "sag_offset_vs_CLAV_deg": -12.950190019969337,
-      "THORAX_to_CLAV_mm": 97.74398444073476
+      "sag_offset_vs_CLAV_deg": -12.950190019969337
     },
     "Subject_12": {
       "n_frames": 416,
       "dist_to_THORAX_mm": 81.2996631182647,
       "dist_to_CLAV_mm": 115.37248686084432,
       "sag_offset_vs_THORAX_deg": -1.255669480118597,
-      "sag_offset_vs_CLAV_deg": -9.622200893726427,
-      "THORAX_to_CLAV_mm": 71.0216475300002
+      "sag_offset_vs_CLAV_deg": -9.622200893726427
     },
     "Subject_13": {
       "n_frames": 275,
       "dist_to_THORAX_mm": 77.19407020538048,
       "dist_to_CLAV_mm": 130.9225389055407,
       "sag_offset_vs_THORAX_deg": -4.596526890152564,
-      "sag_offset_vs_CLAV_deg": -14.852977674977863,
-      "THORAX_to_CLAV_mm": 87.72125754337446
+      "sag_offset_vs_CLAV_deg": -14.852977674977863
     },
     "Subject_14": {
       "n_frames": 213,
       "dist_to_THORAX_mm": 52.131886628309104,
       "dist_to_CLAV_mm": 86.82107149645589,
       "sag_offset_vs_THORAX_deg": -0.8228006123697812,
-      "sag_offset_vs_CLAV_deg": -10.37901857733549,
-      "THORAX_to_CLAV_mm": 75.7340911905353
+      "sag_offset_vs_CLAV_deg": -10.37901857733549
     },
     "Subject_15": {
       "n_frames": 220,
       "dist_to_THORAX_mm": 78.30965269793725,
       "dist_to_CLAV_mm": 116.59962648752821,
       "sag_offset_vs_THORAX_deg": -0.2941305989075471,
-      "sag_offset_vs_CLAV_deg": -8.98915708535072,
-      "THORAX_to_CLAV_mm": 75.91337194394882
+      "sag_offset_vs_CLAV_deg": -8.98915708535072
     }
   },
   "nearer_point": {
@@ -76,5 +69,23 @@
     "Subject_15": "THORAX_visual3d"
   },
   "n_nearer_thorax": 7,
-  "n_subjects": 7
+  "n_subjects": 7,
+  "_per_subject_detail_removed": {
+    "date": "2026-11-10",
+    "rule": "MoVi per-subject values describing the participant or the recording were removed; per-subject error of the method is kept. Aggregates are across subjects, never keyed by one, and omitted at n < 3. See scripts/redact_movi_per_subject.py.",
+    "fields": {
+      "subjects/<S>/THORAX_to_CLAV_mm": {
+        "category": "body geometry",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 68.1777,
+            "median": 75.9134,
+            "max": 97.744,
+            "n": 7
+          }
+        }
+      }
+    }
+  }
 }

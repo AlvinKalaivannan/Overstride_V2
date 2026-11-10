@@ -124,13 +124,16 @@ the frozen pipeline **with** the confidence fix.
 
 **Per clip:**
 
-| subject | cam | video frames | detected | fps | jog idx | scored near/far | near limb | ms/frame |
-|---|---|---|---|---|---|---|---|---|
-| Subject_1 | PG1 | 206 | **206** | 30.000 | 18 | 198 / 197 | l | 1056 |
-| Subject_1 | PG2 | 206 | **206** | 30.000 | 18 | 197 / 198 | **r** | 904 |
-| Subject_1 | CP1 | 206 | **206** | **30.009** | 18 | 197 / 198 | r | 3243 |
-| Subject_10 | PG1 | 243 | **243** | 30.000 | **16** | 243 / 243 | l | 1024 |
-| Subject_11 | PG1 | 441 | **441** | 30.000 | **15** | **256 / 256** | l | 892 |
+| subject | cam | detected | fps | scored near/far | near limb |
+|---|---|---|---|---|---|
+| Subject_1 | PG1 | **all** | 30.000 | 198 / 197 | l |
+| Subject_1 | PG2 | **all** | 30.000 | 197 / 198 | **r** |
+| Subject_1 | CP1 | **all** | **30.009** | 197 / 198 | r |
+| Subject_10 | PG1 | **all** | 30.000 | 243 / 243 | l |
+| Subject_11 | PG1 | **all** | 30.000 | **256 / 256** | l |
+
+*(Window lengths, jogging indices and per-clip timings removed 2026-11-10:
+they describe the recording, not the method.)*
 
 **Detection was 100% on every clip** (1,096 of 1,096 frames).
 
@@ -153,11 +156,11 @@ PG1 far: 10.966 / 10.241 / 10.462.
 2. **Knee correlations are high and stable** (+0.92, +0.93, +0.94). The knee is
    genuinely being tracked. **Hip r is lower and more variable** (+0.67 to +0.84)
    and hip MAE is the larger term everywhere.
-3. **`jogging` index differs on all three subjects: 18, 16, 15.** Confirms the
+3. **The `jogging` index differs on all three subjects.** Confirms the
    randomised `motions_list` order; a hardcoded index would have measured three
    different movements.
-4. **Subject_11 lost 185 of 441 frames (42%)** to the gap mask — by far the worst,
-   and worth checking before that subject is trusted.
+4. **One subject lost far more of its window to the gap mask** than the other
+   two — by far the worst, and worth checking before that subject is trusted.
 5. **CP1's figure is INVALID — see §6.5.** It is not evidence about phone footage.
 
 ### 1.5 THE SMOKE RUN AND THE BISECTION: 11.45° vs 4.49° vs 3.51°
@@ -176,13 +179,14 @@ how the bug was isolated. All three are **different things**. Stated precisely:
 
 - **Dataset / round:** BML MoVi, **round F**, `doi:10.5683/SP2/JRHDRN`
 - **Subject:** `Subject_1` (1 subject, 1 clip, 1 camera)
-- **Camera:** **PG1** — Point Grey / FLIR, calibrated, **side-on** (`view_ratio` 0.720)
-- **Video:** `data/movi/raw/round_f/F_PG1_Subject_1_L.avi`, 145,303,034 bytes,
-  **800 × 600, 30.000 fps** read from the file, 3,441 frames total
-- **Mocap:** `data/movi/raw/round_f/mocap/F_v3d_Subject_1.mat`, 32,555,139 bytes, **120 Hz**
-- **Movement:** jogging = `motions_list[18]` *for this subject*
-- **Window:** `flags30 = [2884, 3089]` (206 frames, 6.87 s); `flags120 = [11533, 12353]`.
-  The smoke run was capped at 150 frames → video 2884–3033, mocap 11533–12129
+- **Camera:** **PG1** — Point Grey / FLIR, calibrated, **side-on** (PG1
+  `view_ratio` 0.666–0.720 across the 7 spent subjects, median 0.691)
+- **Video:** `data/movi/raw/round_f/F_PG1_Subject_1_L.avi`,
+  **800 × 600, 30.000 fps** read from the file
+- **Mocap:** `data/movi/raw/round_f/mocap/F_v3d_Subject_1.mat`, **120 Hz**
+- **Movement:** jogging, located by name in `motions_list` *per subject*
+- **Window:** the dataset's own `flags30` / `flags120` jogging boundaries.
+  The smoke run was capped at the first 150 frames of that window
 - **Detection:** 150/150 frames, rate 1.000; 149 on a crop, 0 full-frame re-detections
 - **Near limb:** `l`, from ground truth (camera is calibrated)
 - **Frames scored:** near 145, far 144 (gap sentinel excluded, not interpolated)
@@ -412,25 +416,28 @@ procedure is **stale**.
 | `data/movi/calib` | 78K | `Calib/{cameraParams,Extrinsics}_{PG1,PG2}.{mat,npz,pkl}` |
 | `data/movi/raw` | 2.4G | round S slice + `round_f/` |
 | `data/movi/v3d` | 23M | round S subjects 22, 45, 74, 80 extracted |
-| `data/movi/f_probe` | 32M | first copy of `F_v3d_Subject_1.mat` |
+| `data/movi/f_probe` | — | first copy of `F_v3d_Subject_1.mat` |
 
 **Round S slice (WRONG ROUND, kept as the record), `data/movi/raw/`, 1,255.7 MB:**
-`S_V3D.tar` (619,532,288 B, id 92073), `S2_PG1_Subject_{45,74,80}_L.avi`
-(99.1/98.2/102.4 MB, ids 85637/85559/85654), `S2_CP{1,2}_Subject_22.{mp4}`
-(176.1/160.4 MB, ids 86001/86078).
+`S_V3D.tar` (id 92073), `S2_PG1_Subject_{45,74,80}_L.avi`
+(ids 85637/85559/85654), `S2_CP{1,2}_Subject_22.{mp4}`
+(ids 86001/86078).
 
 **Round F slice (what phase 15 uses), `data/movi/raw/round_f/`, ~1.14 GB:**
 
-| file | datafile id | MB |
-|---|---|---|
-| `F_PG1_Subject_1_L.avi` | 85268 | 145.3 |
-| `F_PG1_Subject_10_L.avi` | 85238 | 250.6 |
-| `F_PG1_Subject_11_L.avi` | 85274 | 300.9 |
-| `F_PG2_Subject_1_L.avi` | 85331 | 132.4 |
-| `F_CP1_Subject_1.mp4` | 86002 | 309.6 |
-| `mocap/F_v3d_Subject_1.mat` | 128299 (tar) | 32.6 |
-| `mocap/F_v3d_Subject_10.mat` | 128299 (tar) | 43.9 |
-| `mocap/F_v3d_Subject_11.mat` | 128299 (tar) | 52.4 |
+| file | datafile id |
+|---|---|
+| `F_PG1_Subject_1_L.avi` | 85268 |
+| `F_PG1_Subject_10_L.avi` | 85238 |
+| `F_PG1_Subject_11_L.avi` | 85274 |
+| `F_PG2_Subject_1_L.avi` | 85331 |
+| `F_CP1_Subject_1.mp4` | 86002 |
+| `mocap/F_v3d_Subject_1.mat` | 128299 (tar) |
+| `mocap/F_v3d_Subject_10.mat` | 128299 (tar) |
+| `mocap/F_v3d_Subject_11.mat` | 128299 (tar) |
+
+*(Per-file sizes removed 2026-11-10: a video's size tracks its recording
+length.)*
 
 The mocap came from a **ranged GET of the first 150 MB** of
 `F_Subjects_1_45.tar` (1,814,554,112 B) read with `tarfile` in stream mode — the
@@ -441,10 +448,9 @@ streaming cost and nothing else.
 **What each modality gives:**
 - **Raw video: YES**, and the two camera families **differ**, contrary to
   `CLAUDE.md`'s "all 800×600 **30 fps**" (see §6.5):
-  - **PG** = Point Grey / FLIR (machine vision): **800 × 600, 30.000 fps**,
-    3,441 frames for Subject_1
+  - **PG** = Point Grey / FLIR (machine vision): **800 × 600, 30.000 fps**
   - **CP** = Camera Phone (hand-held iPhone 7): **1920 × 1080, 30.009 fps**,
-    **4,369 frames** for Subject_1 — i.e. **928 frames longer than PG**, which is
+    with **~27% more frames than PG for the same recording**, which is
     why the PG-referenced `flags30` window cannot be applied to it
 - **GT 3D: YES** — Visual3D export, **120 Hz**, **87 markers** (67 physical +
   20 virtual) including `LFWT`/`LBWT` = **Left ASIS/PSIS** and `RFWT`/`RBWT`, so
@@ -636,26 +642,26 @@ Hypotheses **not** tested:
    `markerGaps == 1` marks a missing marker and Visual3D writes `[0,0,0]`.
    Read literally it put the knee joint centre at the lab origin and drove knee
    flexion to **+148.7°**. Excluding every frame with a gap in *any* mapped
-   marker cost **21.2%** of subject 1's window, mostly `LEJC` (121), `REJC` (69),
-   `LWJC` (27) — elbows and a wrist, which no sagittal hip/knee angle reads.
-   Correctly scoped: **3.9% left / 4.5% right**; subject 10 loses **nothing**.
+   marker cost a large share of one subject's window, mostly elbow and wrist
+   markers, which no sagittal hip/knee angle reads. Scoped per quantity, the
+   loss fell to a few percent per side, and another subject lost **nothing**.
 3. **`travel_azimuth` averaged direction vectors instead of angles** (`33ffb3d`)
-   — circular statistics. Read 88.6° and 36.3° for two clips whose `view_ratio`
-   was 0.72 and 0.71. Now per-frame over an 83 ms central difference, median:
-   **75.7°** and **75.0°**.
+   — circular statistics. Two clips with near-identical `view_ratio` read
+   travel azimuths about 50° apart. Now per-frame over an 83 ms central
+   difference, median, and the two agree to within 1°.
 4. **`fetch_mocap_prefix` wrote a truncated `.mat`** (`33ffb3d`) when the ranged
    prefix cut off mid-member — a plausible filename with no marker. Now
    `.part`-then-rename with a size check against the tar header.
 
 ### 6.3 Claims of mine that were wrong and are corrected on the record
 
-- **`motions_list` order is randomised per subject.** Jogging is index **18** for
-  subject 1 and **16** for subject 10; `running_in_spot` moves from **7** to
-  **19**. An earlier commit message stated the index as a dataset constant.
+- **`motions_list` order is randomised per subject.** Jogging and
+  `running_in_spot` sit at different indices for different subjects. An earlier
+  commit message stated the index as a dataset constant.
 - **`LHJC`/`RHJC` are the _hand_ joint centres, not the hip.**
   `markerDescription` reads "Left Hand Joint" and their height matches the elbow.
-  Hip joint centres are **`LHIP`/`RHIP`**. Wrong marker → 325 mm offset; right
-  marker → **104/110 mm** (subject 1) and **90/92 mm** (subject 10), which
+  Hip joint centres are **`LHIP`/`RHIP`**. Wrong marker → a ~325 mm offset;
+  right marker → **~90–110 mm** across the checked subjects, which
   independently reproduces the **81 mm** phase 12 measured on AthleticsPose.
 - Earlier in the prior session: a self-cancelling azimuth proxy and a COCO/H36M
   indexing bug voided **phase 14 attempt 1**, preserved at
@@ -679,7 +685,7 @@ Hypotheses **not** tested:
   `F_PG2_Subject_{10,11}_L.avi` (ids unknown, not fetched) would settle it.
 - **n = 3 MoVi subjects on PG1, n = 1 on PG2 and CP1**, and the AthleticsPose
   side of every comparison rests on S11, S13, S16.
-- **Subject_11 lost 185 of 441 frames (42%)** to the gap mask, far more than the
+- **One subject lost far more of its window to the gap mask** than the
   other two. Unexplained; should be checked before that subject is trusted.
 - **`results/phase15_movi.json` is uncommitted**, and `results/phase15.md` still
   says *"The full run is in progress at the time of this commit"* under Results.
@@ -701,15 +707,15 @@ a measurement of anything.**
 `run_clip` takes the jogging window from `flags30` and applies it to whichever
 video it is given. But the videos are **not the same length or the same format**:
 
-| camera | resolution | total frames | fps |
+| camera | resolution | frames, relative to PG | fps |
 |---|---|---|---|
-| `F_PG1_Subject_1_L.avi` | **800 × 600** | **3,441** | 30.000 |
-| `F_PG2_Subject_1_L.avi` | 800 × 600 | 3,441 | 30.000 |
-| `F_CP1_Subject_1.mp4` | **1920 × 1080** | **4,369** | **30.009** |
+| PG1 | **800 × 600** | 1.00 | 30.000 |
+| PG2 | 800 × 600 | 1.00 | 30.000 |
+| CP1 | **1920 × 1080** | **1.27** | **30.009** |
 
-`flags30 = [2884, 3089]` is a **PG-referenced** frame index. The CP recording is
-**928 frames longer** (4,369 vs 3,441, a ratio of 1.27) and runs at a slightly
-different rate, so **CP frame 2884 is not the same instant as PG frame 2884.**
+`flags30` is a **PG-referenced** frame index. The CP recording is
+**~27% longer** (a frame-count ratio of 1.27) and runs at a slightly
+different rate, so **CP frame N is not the same instant as PG frame N.**
 The CP1 arm therefore scored a *different part of the recording* against the
 jogging mocap. That is exactly what its numbers look like: **r = −0.077 hip and
 +0.022 knee**, i.e. no relationship at all — the same signature the confidence
@@ -783,13 +789,12 @@ was added, and PG came out **1.5–1.6× faster** purely because the machine was
 less busy — the first run overlapped a 1.2 GB download and several other
 Python processes. Both runs are given so the spread is visible.
 
-| clip | resolution | frames | run 1 ms/frame | run 2 ms/frame |
+| camera | resolution | clips | run 1 ms/frame | run 2 ms/frame |
 |---|---|---|---|---|
-| Subject_1 PG1 | 800 × 600 | 206 | 1056 | **538** |
-| Subject_1 PG2 | 800 × 600 | 206 | 904 | **580** |
-| Subject_1 **CP1** | **1920 × 1080** | 206 | **3243** | refused (no MAE) |
-| Subject_10 PG1 | 800 × 600 | 243 | 1024 | **645** |
-| Subject_11 PG1 | 800 × 600 | 441 | 892 | **639** |
+| PG1 + PG2 | 800 × 600 | 4 | 892–1056 | **538–645** |
+| **CP1** | **1920 × 1080** | 1 | **~3,200** | refused (no MAE) |
+
+*(Ranges across clips, not per clip, since 2026-11-10.)*
 
 **PG is roughly 540–1,060 ms/frame on real 800×600 footage**, i.e. **2.6–5.1×
 the 206.7 ms the synthetic profile in §7.1 measured** and **11–21× the 50 ms
@@ -877,7 +882,8 @@ against the distribution the weights were trained on, and run it as a test
 rather than as a diagnostic.
 
 **Fifth-and-a-half, a new one from the full run: the viewpoint curve may not
-replicate.** PG2 is the near-frontal camera (`view_ratio` 0.468, azimuth 10.5°)
+replicate.** PG2 is the near-frontal camera (PG2 `view_ratio` 0.46–0.52, azimuth 8–15°
+across the 7 spent subjects)
 and it scored **9.175° near** against PG1's **10.328°** on the same subject —
 i.e. frontal was *not* worse. Phase 11 measured 3.50° frontal → 1.77° side-on,
 so this is the opposite direction. n = 1, and it could easily be noise or the
