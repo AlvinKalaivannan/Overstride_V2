@@ -45,7 +45,8 @@ from overstride.budget import (NOT_MEASURED, ROW_B_CAVEATS,  # noqa: E402
 from overstride.strides import (STRIDE_COUNT_BAR,  # noqa: E402
                                 STRIDE_COUNT_CLIPS,
                                 STRIDE_COUNT_CLIPS_PASSED,
-                                peaks_per_stride, stride_average)
+                                display, peaks_per_stride,
+                                stride_average)
 
 # H36M-17 bones, for the overlay. Pairs of joint indices.
 BONES = ((0, 1), (1, 2), (2, 3), (0, 4), (4, 5), (5, 6), (0, 7), (7, 8),
@@ -646,7 +647,7 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
     for quantity, label in (("knee_from_segments", "Knee flexion"),
                             ("thigh", "Thigh inclination against gravity")):
         for side in ("l", "r"):
-            series = result.series(side, quantity)
+            series = display(result.series(side, quantity), quantity)
             if stride_ok:
                 pk = peaks_per_stride(series, strides.used[side])
                 peak = float(np.nanmean(pk)) if pk.size else float("nan")
@@ -670,12 +671,15 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
         for side in ("l", "r"):
             name = f"{SIDE_NAME[side]} leg"
             if stride_ok:
-                avg = stride_average(result.series(side, quantity),
+                avg = stride_average(display(result.series(side, quantity),
+                                             quantity),
                                      strides.used[side])
                 series[name] = avg["mean"]
                 bands[name] = (avg["mean"] - avg["sd"], avg["mean"] + avg["sd"])
             else:
-                series[name] = np.asarray(result.series(side, quantity),
+                series[name] = np.asarray(display(result.series(side,
+                                                                quantity),
+                                                  quantity),
                                           float)
         charts.append(trace_svg(
             series, label, "degrees",

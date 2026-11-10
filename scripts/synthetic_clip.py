@@ -65,22 +65,36 @@ FRAME_W, FRAME_H = 800, 600
 NEAR_SIDE = "left"
 
 
-def _angles(t: float, period: float, phase: float):
+def _angles(t: float, period: float, phase: float, gait: dict | None = None):
     """Thigh and shank inclination for one leg, anterior-positive, degrees.
 
     Jogging-shaped: the thigh swings about 10 deg of mean flexion, and the knee
-    flexes from nearly straight at contact to about 65 deg in swing. The knee
-    angle this produces is `shank - thigh` by construction, which is exactly
-    what `segment_angles` recomputes, so the test has a right answer.
+    flexes from nearly straight at contact to 67 deg in swing. A flexed knee
+    carries the shank POSTERIOR to the thigh, so `shank = thigh - knee`, and
+    the frozen `segment_angles` (`shank - thigh`) therefore reads the knee as
+    NEGATIVE -- the same sign it gives on real MoVi jogging. The report shows
+    it flexion-positive through `overstride.strides.display`.
+
+    (Until 2026-11-10 this returned `thigh + knee`: a knee bent backwards,
+    which no runner can do. It made the raw series positive and so hid a sign
+    error in the report and the stride event.)
     """
+    g = {**GAIT, **(gait or {})}
     w = 2.0 * np.pi * (t / period + phase)
-    thigh = 10.0 + 25.0 * np.sin(w)
-    knee = 35.0 - 32.0 * np.cos(w + 0.6)
-    return thigh, thigh + knee
+    thigh = g["thigh_mean"] + g["thigh_amp"] * np.sin(w)
+    knee = g["knee_mean"] - g["knee_amp"] * np.cos(w + 0.6)
+    return thigh, thigh - knee
+
+
+# The default gait, which the example report and its tests are built on:
+# knee 3-67 deg, thigh -15-35 deg. `gait=` overrides it, e.g. for a livelier
+# run that a photo-trained detector recognises (scripts/phone_clips.py).
+GAIT = {"thigh_mean": 10.0, "thigh_amp": 25.0, "knee_mean": 35.0,
+        "knee_amp": 32.0, "elbow_deg": 35.0}
 
 
 def skeleton(n_frames: int = 540, fps: float = 60.0, period: float = 0.75,
-             speed_mm_s: float = 300.0) -> np.ndarray:
+             speed_mm_s: float = 300.0, gait: dict | None = None) -> np.ndarray:
     """A (T, 17, 3) H36M skeleton in the camera frame: x right, y down, z depth.
 
     Forward kinematics in the sagittal plane. With the left hip nearer the
@@ -119,7 +133,7 @@ def skeleton(n_frames: int = 540, fps: float = 60.0, period: float = 0.75,
         hip = pelvis + np.array([0.0, 0.0, z])
         hip[:, 1] += 20.0
         kp[:, H36M[f"{side}_hip"]] = hip
-        th, sh = _angles(t, period, phase)
+        th, sh = _angles(t, period, phase, gait)
         knee = place(hip, THIGH, th, down)
         kp[:, H36M[f"{side}_knee"]] = knee
         kp[:, H36M[f"{side}_ankle"]] = place(knee, SHANK, sh, down)
@@ -130,7 +144,8 @@ def skeleton(n_frames: int = 540, fps: float = 60.0, period: float = 0.75,
         arm = -0.55 * (th - 10.0)
         elbow = place(shoulder, UPPER_ARM, arm, down)
         kp[:, H36M[f"{side}_elbow"]] = elbow
-        kp[:, H36M[f"{side}_wrist"]] = place(elbow, FOREARM, arm + 35.0, down)
+        kp[:, H36M[f"{side}_wrist"]] = place(
+            elbow, FOREARM, arm + {**GAIT, **(gait or {})}["elbow_deg"], down)
     return kp
 
 

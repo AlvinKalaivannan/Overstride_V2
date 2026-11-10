@@ -122,13 +122,17 @@ def test_each_reading_carries_its_stated_error(html, clip):
 def test_the_angles_are_the_ones_the_clip_was_built_with(clip):
     """A renderer that silently changed a number would pass every other test.
 
-    The synthetic runner's knee peaks at 35 + 32 = 67 deg and its thigh at
-    10 + 25 = 35, by construction in `scripts/synthetic_clip.py`.
+    The synthetic runner's knee peaks at 35 + 32 = 67 deg of flexion and its
+    thigh at 10 + 25 = 35, by construction in `scripts/synthetic_clip.py`.
+    The frozen convention reads that knee as -67; the report shows +67.
     """
     res, _f, _c = clip
     import numpy as np
+    from overstride.strides import display
     for side in ("l", "r"):
-        assert np.nanmax(res.series(side, "knee_from_segments")) == (
+        raw = res.series(side, "knee_from_segments")
+        assert np.nanmin(raw) == pytest.approx(-67.0, abs=0.2)
+        assert np.nanmax(display(raw, "knee_from_segments")) == (
             pytest.approx(67.0, abs=0.2))
         assert np.nanmax(res.series(side, "thigh")) == pytest.approx(
             35.0, abs=0.2)

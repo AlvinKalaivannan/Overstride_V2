@@ -38,24 +38,24 @@
       14
     ],
     "mean_stride_duration_s": [
-      0.754,
-      0.952
+      0.707,
+      1.05
     ],
     "knee_swing_amplitude_deg": [
       39.1,
       95.1
     ],
     "duration_cv": [
-      0.144,
-      0.469
+      0.016,
+      0.244
     ],
     "plausible_share": [
       0.5,
       1.0
     ],
     "cadence_spm": [
-      126.1,
-      159.1
+      114.3,
+      169.7
     ]
   },
   "bars_in_overstride_strides": {
@@ -70,12 +70,12 @@
     "note": "each bar sits outside the measured spread above, so it rejects a mis-segmentation rather than normal stride variability. Duration CV is REPORTED, not gated: a runner who decelerates inside the clip has a high CV and nothing is wrong"
   },
   "knee_peak_spread": {
-    "within_subject_cv_median": 0.2822,
+    "within_subject_cv_median": 0.0623,
     "within_subject_cv_range": [
-      0.0609,
-      1.3908
+      0.0121,
+      0.1239
     ],
-    "across_subject_cv": 0.4331,
+    "across_subject_cv": 0.1562,
     "bar_met": true,
     "why_it_matters": "if stride-to-stride spread were as large as between-subject spread, a stride average would be averaging noise"
   },
@@ -88,7 +88,7 @@
       -2,
       0
     ],
-    "clips_passing_their_own_check": 1,
+    "clips_passing_their_own_check": 3,
     "knee_swing_amplitude_deg": [
       39.3,
       57.4

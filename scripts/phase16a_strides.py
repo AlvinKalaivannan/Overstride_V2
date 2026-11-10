@@ -57,7 +57,7 @@ from overstride.strides import (CYCLE_SIGNAL, HYST_FRAC,  # noqa: E402
                                 MAX_COUNT_DIFF, MIN_KNEE_SWING_DEG,
                                 MIN_PLAUSIBLE_SHARE, MIN_STRIDES,
                                 STRIDE_S_MAX, STRIDE_S_MIN,
-                                cv, cycle_events, dominant_period,
+                                cv, cycle_events, display, dominant_period,
                                 fill_short_gaps, peaks_per_stride, segment)
 from phase15_checks import (camera_pose, load_v3d, to_camera,  # noqa: E402
                             to_h36m)
@@ -194,7 +194,8 @@ def main() -> int:
             for s in ("l", "r")}
         ap_diff = max(abs(ap_counts[s] - st.count[s]) for s in ("l", "r"))
 
-        knee_peaks = {s: peaks_per_stride(gt_ang[s][CYCLE_SIGNAL], st.used[s])
+        knee_peaks = {s: peaks_per_stride(display(gt_ang[s][CYCLE_SIGNAL],
+                                                  CYCLE_SIGNAL), st.used[s])
                       for s in ("l", "r")}
         durs = [d for s in ("l", "r") for d in st.durations_s[s]]
         row = {
@@ -236,7 +237,8 @@ def main() -> int:
         if w is None:
             continue
         _f, fps, ref = w
-        sig = segment_angles(ref, "l", REF_UP)[CYCLE_SIGNAL]
+        sig = display(segment_angles(ref, "l", REF_UP)[CYCLE_SIGNAL],
+                      CYCLE_SIGNAL)            # flexion-positive
         ev = cycle_events(sig, fps)
         print(f"    {subject:<12}{sparkline(sig)}  ({ev.size} events)")
 
@@ -262,7 +264,8 @@ def main() -> int:
                           < np.nanmean(gc[:, H36M["r_hip"], 2])) else "right"
         res = analyze_frames(frames, fps, lifter, near_side=near)
         st = segment(res.angles, fps, detected=res.detected)
-        knee = {s: peaks_per_stride(res.series(s, CYCLE_SIGNAL), st.used[s])
+        knee = {s: peaks_per_stride(display(res.series(s, CYCLE_SIGNAL),
+                                            CYCLE_SIGNAL), st.used[s])
                 for s in ("l", "r")}
         err = {s: int(st.count[s] - gt.count[s]) for s in ("l", "r")}
         est_rows.append({

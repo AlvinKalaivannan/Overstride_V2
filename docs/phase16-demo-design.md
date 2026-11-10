@@ -1005,9 +1005,9 @@ necessarily take the same number of steps.**
 |---|---|
 | **left/right cycle counts agreeing within 1** | **11 of 11 subjects** |
 | cycles per leg | 5 – 14 |
-| mean stride duration | **0.75 – 0.95 s** (jogging, as expected) |
+| mean stride duration | **0.71 – 1.05 s** (jogging, as expected) |
 | knee swing amplitude | 39 – 95° |
-| stride duration CV | 0.14 – 0.47 — **reported, never gated** |
+| stride duration CV | 0.02 – 0.24 — **reported, never gated** |
 | subjects passing the self-check | **10 of 11** |
 
 **One subject failed its own check** — the same subject
@@ -1022,26 +1022,29 @@ M3's test was *"the detected stride count matches ground truth within ±1, on
 | clip | ground truth | estimate | error | within ±1 | passed its own check |
 |---|---|---|---|---|---|
 | best-behaved sealed subject | L7 R7 | L6 R7 | −1 / 0 | **yes** | yes |
-| worst sealed subject | L5 R6 | L5 R6 | 0 / 0 | **yes** | no |
-| a diagnostic subject | L5 R6 | L5 R4 | 0 / **−2** | **no** | no |
+| worst sealed subject | L6 R6 | L5 R6 | −1 / 0 | **yes** | yes |
+| a diagnostic subject | L5 R6 | L5 R4 | 0 / **−2** | **no** | **yes** |
+
+*(Re-run 2026-11-10 after the sign fix below; the bar's outcome did not
+change.)*
 
 **The bar stands as written and is recorded as failed.** It is not lowered, not
 redefined, and not re-read as "2 of 3 is close". The design's stated
 consequence therefore applies: **the demo ships per-frame traces only**, and
 stride averaging is opt-in behind `--stride-average`.
 
-What can honestly be added is very little, and it is stated rather than
-implied: the clip whose count was wrong **also failed the module's own check**,
-so the fallback would have caught it — but **only 1 of the 3 clips passed that
-check**, so the check's screening value rests on a single clip and is not
-evidence of anything. `STRIDE_COUNT_BAR_MET = False` and
+**And the module's own check does not catch the miscount**: all 3 clips pass
+it, the one wrong by 2 cycles included. (The first run had that clip failing
+the check, which this section offered as a small consolation. The re-run
+withdraws it.) `ok` therefore says the segmentation is self-consistent, not
+that the count is right. `STRIDE_COUNT_BAR_MET = False` and
 `STRIDE_AVERAGING_IS_DEFAULT = False` are asserted in `tests/test_strides.py`,
 and the report prints the failed bar whenever stride averaging is used.
 
 ### The second bar, which **was** met
 
-Per-stride knee peaks vary **less within a subject (median CV 0.282) than knee
-peaks vary across subjects (0.433)**. That is what makes a stride average worth
+Per-stride peak knee flexion varies **less within a subject (median CV 0.062)
+than it varies across subjects (0.156)**. That is what makes a stride average worth
 showing at all: if the two were equal, the average would be averaging noise.
 
 ### Deviation from the design, recorded
@@ -1251,3 +1254,48 @@ it runs in seconds and cannot be skipped because an install broke —
 that must never fail for an unrelated reason. The test job installs from the
 lockfile and runs `pytest -m "not slow"`; the dataset-backed tests skip
 themselves, since no dataset byte may enter this repository.
+
+---
+
+## Correction, 2026-11-10: the knee's sign, and what it had been hiding
+
+**Found by the pre-filming readiness check, before any real clip was run.**
+The frozen `phase15d_segments.segment_angles` defines
+`knee_from_segments = shank − thigh` with both inclinations anterior-positive,
+so a **flexed knee reads negative**: a 70° flexed knee is −70. That is
+correct and matches MoVi's pre-registered check 2, which recorded jogging
+knee flexion as one-signed and negative. Three things in the demo layer had
+assumed the opposite:
+
+* **The report's headline** took `max()` of the raw series as "peak knee
+  flexion", so a real clip would have printed the knee's *least* flexed
+  moment, a few degrees.
+* **The M3 cycle event** took the maximum of the raw series: the knee's most
+  *extended* moment, labelled "peak swing-phase knee flexion".
+* **The synthetic clip** built `shank = thigh + knee`, a knee bent backwards.
+  That made its raw series positive, so the example report looked right and
+  every test passed. The error was visible in the overlay frames the whole
+  time.
+
+**Fixed in the demo layer only.** `overstride.strides.display` converts the
+knee to flexion-positive for everything a reader sees and for the cycle event.
+The frozen function is untouched, and MAE is sign-invariant, so **no
+error-budget figure moves.** The synthetic skeleton now flexes the knee
+anatomically.
+
+**M3 was re-run with the corrected event** (`results/phase16a_strides.json`
+regenerated, aggregate only):
+
+| | first run | re-run |
+|---|---|---|
+| count bar, ±1 stride on 3 clips | 2 / 3, **FAILED** | 2 / 3, **FAILED** — unchanged |
+| clips passing their own check | 1 / 3 | **3 / 3, the miscounted clip included** |
+| stride duration CV, mocap | 0.14 – 0.47 | **0.02 – 0.24** |
+| knee-peak CV, within vs across subjects | 0.282 vs 0.433 | **0.062 vs 0.156** — bar still met |
+| left/right counts within 1, mocap | 11 / 11 | 11 / 11 |
+| mocap subjects passing the self-check | 10 / 11 | 10 / 11, the same subject |
+
+The duration CV falling by about two-thirds shows that peak flexion is the
+sharper event, as the design argued. The count bar is reported as it came out,
+and the default stays **per-frame traces, stride averaging opt-in**. That
+decision does not rest on the re-run.

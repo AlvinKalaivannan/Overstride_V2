@@ -92,8 +92,9 @@ MIN_PLAUSIBLE_SHARE = 0.60
 # NOTE ON TRIMMING, which was tried and dropped. Excluding strides more than
 # 25% from the clip's median duration -- to keep transition strides out of the
 # average -- removed so many that 5 of the 11 measured subjects fell below
-# MIN_STRIDES, because MoVi's own footage is not steady-state (duration CV
-# 0.14-0.47 as subjects traverse the volume and turn). Every stride inside
+# MIN_STRIDES, because MoVi's own footage is not steady-state: subjects
+# traverse the volume and turn. (Measured with the pre-2026-11-10 event; at
+# the corrected peak-flexion event the duration CV is 0.02-0.24.) Every stride inside
 # STRIDE_S_* is therefore averaged, and because each one is time-normalized to
 # its OWN cycle, a longer stride is not misaligned -- it only widens the SD,
 # which the report shows rather than hides.
@@ -105,27 +106,29 @@ N_POINTS = 101
 # ------------------------------- M3's BAR, AND IT WAS NOT MET -------------
 # `scripts/phase16a_strides.py`, results/phase16a_strides.json. The design's
 # M3 test was "the detected stride count matches ground truth within +/-1, on
-# 3 clips". **It came out 2 of 3.** On the third clip the right leg was short
-# by 2 cycles, and the count error ranged -2 to 0.
+# 3 clips". **It came out 2 of 3** -- both with the original event and again
+# after the 2026-11-10 sign fix moved the event to true peak flexion. On the
+# third clip the right leg was short by 2 cycles; the error ranged -2 to 0.
 #
 # The bar stands as written and is recorded as FAILED. It is not lowered, not
 # redefined, and not re-read as "2 of 3 is close". The design's stated
 # consequence therefore applies: **the demo ships per-frame traces only**, and
 # stride averaging is opt-in (`--stride-average`) rather than the default.
 #
-# What can honestly be said beyond that is very little, and it is said here
-# rather than in a summary: the clip whose count was wrong ALSO failed this
-# module's own check, so the fallback would have caught it -- but only **1** of
-# the 3 clips passed that check, so the check's screening value rests on a
-# single clip and is not evidence of anything.
+# AND THE SELF-CHECK DOES NOT CATCH IT. After the sign fix all **3** clips
+# pass this module's own check, including the one whose count is wrong by 2.
+# (Before it, the miscounted clip failed the check, which was offered as a
+# small consolation; that consolation is withdrawn.) So `ok=True` does not
+# mean the count is right, and stride averaging stays opt-in.
 STRIDE_COUNT_BAR = "+/-1 stride on 3 clips"
 STRIDE_COUNT_CLIPS_PASSED = 2
 STRIDE_COUNT_CLIPS = 3
 STRIDE_COUNT_BAR_MET = False
-STRIDE_SELFCHECK_PASSED_N = 1
-# The second M3 bar, which WAS met: per-stride knee peaks vary less within a
-# subject (median CV 0.282) than knee peaks vary across subjects (0.433), so a
-# stride average is averaging gait rather than noise.
+STRIDE_SELFCHECK_PASSED_N = 3
+# The second M3 bar, which WAS met: per-stride peak knee flexion varies less
+# within a subject (median CV 0.062) than it varies across subjects (0.156), so
+# a stride average is averaging gait rather than noise. (0.282 vs 0.433 before
+# the sign fix, when the "peak" was the knee's most extended moment.)
 STRIDE_AVERAGE_IS_WORTH_SHOWING = True
 # The consequence of the first bar failing, in code.
 STRIDE_AVERAGING_IS_DEFAULT = False
@@ -135,6 +138,25 @@ SIDES = ("l", "r")
 # The signal the cycle is read from. Knee flexion is the project's own primary
 # quantity and the largest-amplitude periodic signal in the clip.
 CYCLE_SIGNAL = "knee_from_segments"
+
+# THE SIGN, fixed 2026-11-10. The frozen `phase15d_segments.segment_angles`
+# defines knee_from_segments = shank - thigh with both inclinations
+# anterior-positive, so a FLEXED knee reads NEGATIVE: a 70 deg flexed knee is
+# -70. MoVi's pre-registered check 2 recorded exactly that on real jogging
+# (one-signed, negative). Until this date the cycle event took the maximum of
+# the raw series -- the knee's most EXTENDED moment, not peak flexion -- and
+# the synthetic test clip hid it by drawing knees that bent backwards.
+#
+# Everything a reader sees, and the cycle event, now use the flexion-positive
+# convention through `display`. The frozen function is not touched; MAE is
+# sign-invariant, so no error-budget figure moves.
+DISPLAY_SIGN = {"knee_from_segments": -1.0}
+
+
+def display(series, quantity: str) -> np.ndarray:
+    """A series in the convention the report shows: knee flexion positive.
+    Thigh and trunk inclination are already anterior-positive."""
+    return DISPLAY_SIGN.get(quantity, 1.0) * np.asarray(series, dtype=float)
 
 
 # ------------------------------------------------------- the signal --------
@@ -293,7 +315,8 @@ def segment(angles: dict, fps: float,
     """
     out = Strides(fps=float(fps))
     for side in SIDES:
-        series = np.asarray(angles[side][CYCLE_SIGNAL], dtype=float)
+        # flexion-positive, so the trigger's maximum IS peak knee flexion
+        series = display(angles[side][CYCLE_SIGNAL], CYCLE_SIGNAL)
         if detected is not None:
             ok = np.asarray(detected, dtype=bool)
             n = min(series.size, ok.size)
