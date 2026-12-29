@@ -43,7 +43,7 @@ every number in §3 must be re-measured.
 ### `[A1]` A fixed resize to short side 600 px, before detection
 
 **Every clip is resized so its short side is 600 px before the detector runs.**
-This is a **condition-matching step, not a speed optimisation**, and the reason
+This is a **condition-matching step, not a speed optimization**, and the reason
 is structural: `detect_coco17` sets `min_size = min(h, w)`, so **the input's
 short side *is* the detector's working resolution**. The sealed test — every
 number in Row B of §3 — was measured on MoVi PG1 at **800×600**, i.e. short side
@@ -231,7 +231,7 @@ sign on all five subjects.
 
 ### EXPERIMENTAL — shown, labelled, with its bias stated
 
-**Trunk lean.** Shown in a separately headed, visually de-emphasised panel
+**Trunk lean.** Shown in a separately headed, visually de-emphasized panel
 marked **EXPERIMENTAL**, carrying this text:
 
 > Trunk lean carries a measured **−2.34° bias** on side-on lab footage
@@ -643,7 +643,7 @@ after resampling to 100 Hz:
 weakens §5's argument: at 6–11 minutes per clip there is categorically nothing
 to be interactive about, and a server would be adding machinery to a batch job.
 
-### `[A1]` Consequence: analyse a window, not the whole clip
+### `[A1]` Consequence: analyze a window, not the whole clip
 
 Because the cost is linear in frames and a 15 s clip is now **10.6 minutes**,
 the analyzer **selects an analysis window rather than processing the whole
@@ -784,7 +784,7 @@ this project with the runner's consent.
 > it.** Every number in the error budget was measured on calibrated lab cameras
 > (`results/phase15_sealed.md`, `results/phase15e.md`). The pipeline has never
 > been scored against ground truth on phone video, because no dataset this
-> project can access provides phone video with verifiable synchronised ground
+> project can access provides phone video with verifiable synchronized ground
 > truth (`docs/REVIEW.md` §7.5). **Treat the budget as the best available
 > estimate and not as this clip's accuracy.**
 
@@ -848,7 +848,7 @@ design does not assume it.**
 > **Until that is answered:**
 > - **the demo stays local** — a CLI the user runs on their own machine, loading
 >   the checkpoint they obtained themselves. **No weights are served, bundled,
->   containerised or uploaded.**
+>   containerized or uploaded.**
 > - **only reports of the user's own filmed footage are published.** No dataset
 >   frame, no dataset-derived overlay, and no report generated from MoVi,
 >   AthleticsPose or AthletePose3D footage leaves this machine.

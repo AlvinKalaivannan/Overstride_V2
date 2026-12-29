@@ -1,6 +1,6 @@
 """Probe a clip, and resize it into the condition the error budget was measured in.
 
-**The resize is condition-matching, not a speed optimisation** (design doc
+**The resize is condition-matching, not a speed optimization** (design doc
 `[A1]`). `video_kinematics.detect_coco17` sets `min_size = min(h, w)`, so the
 input's **short side is the detector's working resolution**. Every number in the
 error budget's Row B was measured on MoVi PG1 at **800x600**, short side

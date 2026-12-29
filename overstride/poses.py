@@ -269,7 +269,7 @@ def section(result, quotes: dict) -> str:
         f'<p class="note">Upper number: thigh from the vertical. Lower number: '
         f'knee flexion, zero for a straight leg. Both are for the leg nearer '
         f'the camera. The runner is always drawn facing right, whichever way '
-        f'the clip shows. The gray line is the trunk, drawn for orientation, '
+        f'the clip shows. The grey line is the trunk, drawn for orientation, '
         f'not measured here. The leg ends at the ankle because the skeleton '
         f'has no heel or toe. The drawing has no real-world scale.</p>'
         f'<div class="charts">'

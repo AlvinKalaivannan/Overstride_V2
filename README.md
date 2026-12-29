@@ -70,7 +70,7 @@ Each line of evidence below was designed to find headroom if any existed.
 | **Positive control**: inject a known asymmetry and sweep its magnitude | The design resolves **0.25°** at AUC 0.681. It is not underpowered. The 0.610 corresponds to about **0.17° RMS** |
 | **A second gait mode**: the same task on walking, paired dual-mode subjects | **0.547** [0.465, 0.627], below the bar. The ceiling does not carry over to gait in general |
 
-If the ceiling were an artefact of the sagittal waveform representation, a
+If the ceiling were an artifact of the sagittal waveform representation, a
 clinical scalar set built from different planes and different physics would not
 reproduce it to three decimal places.
 
@@ -121,14 +121,14 @@ at 18.1°, which validates the setup.
 > same lifter a perfect 2D input, which is the reference 3D projected through
 > the same camera, gives **6.51°**. Roughly a third of the error is therefore
 > the 2D detector, and two thirds is present without it. **That split does not
-> generalise.** The detector's share is 4.35° on one subject and 1.85° on the
+> generalize.** The detector's share is 4.35° on one subject and 1.85° on the
 > other. The hip error is a one-signed offset on both subjects, but it is −7.2°
 > on one and −3.3° on the other, so it is **not** a single fixed convention
 > offset either.
 >
 > This test does **not** show two things. **It is not a test on phone
 > footage.** MoVi's hand-held iPhone clips ship no calibration, and their
-> synchronisation cannot be verified from the dataset's own flags. They are
+> synchronization cannot be verified from the dataset's own flags. They are
 > reported as traces with no error figure, and §7.5 stays open. Also, the
 > **viewpoint curve below did not replicate** on the one frontal clip I
 > measured. See `results/phase15.md`.
@@ -191,7 +191,7 @@ at 18.1°, which validates the setup.
 > every CI contains the figure it is compared against. These are different
 > people, so no paired test is possible. The supported reading is
 > **indistinguishable, not better.** The test does rule out what it was built to
-> catch: that the MoVi loss was an artefact of four over-inspected subjects.
+> catch: that the MoVi loss was an artifact of four over-inspected subjects.
 >
 > **The quantity that failed the tune-set gate is the one that transfers.** Phase
 > 15D's G1 rejected gravity-referenced thigh inclination on AthleticsPose, at
@@ -407,7 +407,7 @@ I have since changed the check. Boxes that overlap by at least half of the
 smaller box now count as one person, and those frames are excluded with a
 warning. I set that cutoff on this clip, and I have not tested it on a clip with
 two real people. The full clip was still refused, because of that one frame.
-When I analysed only the part after that frame, the leg check refused it too,
+When I analyzed only the part after that frame, the leg check refused it too,
 because 48% of the frames were unusable.
 
 **The same clip passes with whole-frame search.** The detector finds one person

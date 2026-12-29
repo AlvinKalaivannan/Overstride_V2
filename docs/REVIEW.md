@@ -38,7 +38,7 @@ pre-registered bar at **0.610**.
 **The finding.** Real measured monocular error costs **0.027–0.033 AUC**, taking
 0.610 to **0.583** against a chance rate of 0.517. The camera is not the
 bottleneck — the signal is. Five independent probes confirm the ceiling is
-physiological rather than a modelling artefact.
+physiological rather than a modelling artifact.
 
 **The objection a null invites, answered.** The obvious reply to "we found almost
 nothing" is "your method finds nothing". A **positive control** (phase 8) settles
@@ -113,7 +113,7 @@ changed or only a number did.**
 |---|---|---|---|
 | **Viewpoint / occlusion** | "near-frontal views only; the side-on occlusion penalty is unmeasurable — the project's largest open gap" | **0 clips near-frontal**, 50% near-lateral, median 48.7° out of plane; penalty **+0.07°** extrapolated to fully lateral | Compared **44 pixels** against a 200–250 **mm** reference. The arrays are in pixels. **Phase 11 replaced the extrapolation with a measurement** on AthletePose3D's four calibrated cameras (view ratio 0.483–0.850 against AthleticsPose's tight cluster): MAE falls **3.50° → 1.77°** monotonically as the view becomes side-on. The penalty does not merely fail to grow — it shrinks. |
 | **Per-condition significance** | 3 of 5 injury conditions "significant" (ITBS q = 0.000) | **0 of 5 survive** | A fold-level Wilcoxon treated 25 folds — 5 seeds × 5 splits of *one* dataset — as independent. ITBS returned q = 0.000 against its own CI of [0.410, 0.986]. Replaced with a subject-level bootstrap. |
-| **Phase 4 framerate effect** | AUC appeared to **rise** as framerate fell | Artefact gone; trend monotone downward | Residuals were added at 101 points and decimated *afterwards*, so decimation low-passed away error a 30 fps camera really delivers. |
+| **Phase 4 framerate effect** | AUC appeared to **rise** as framerate fell | Artifact gone; trend monotone downward | Residuals were added at 101 points and decimated *afterwards*, so decimation low-passed away error a 30 fps camera really delivers. |
 
 ### Changed only a number — nine
 
@@ -133,7 +133,7 @@ changed or only a number did.**
 checking a suspicious result rather than accepting it. The three conclusion-level
 corrections all made the work *more* defensible, not less: an open gap closed, a
 false-positive set of "significant" conditions removed, and an implausible
-framerate artefact eliminated.
+framerate artifact eliminated.
 
 ### Caught since, in phases 9–11 — six more
 
@@ -226,7 +226,7 @@ The honest soft spots, listed so review is efficient rather than a hunt.
    *phone* footage is still open.**
 
    **What is closed.** The tool has been run on **real video with real
-   synchronised mocap ground truth** — BML MoVi round F, camera **PG1**
+   synchronized mocap ground truth** — BML MoVi round F, camera **PG1**
    (calibrated Point Grey, 800×600 at 30.000 fps), jogging trials, decode →
    detect → lift → angles with no step stubbed. Seven subjects across phase 15
    and phase 15D, then **five further subjects in a sealed test whose pipeline
@@ -242,7 +242,7 @@ The honest soft spots, listed so review is efficient rather than a hunt.
    `results/phase15.md`, `results/phase15_sealed.md`.
 
    **What is still open, and it is the deployment-relevant half.** MoVi's
-   **iPhone 7 cameras (CP) ship no calibration**, and their synchronisation
+   **iPhone 7 cameras (CP) ship no calibration**, and their synchronization
    cannot be verified from the dataset's own flags — `flags30` is PG-referenced,
    and the CP recordings are 1920×1080 at 30.009 fps with ~27% more frames per
    recording. **The frozen pipeline therefore refuses to emit an angle error for
@@ -298,7 +298,7 @@ The honest soft spots, listed so review is efficient rather than a hunt.
    lab's prescribed treadmill speed to a median **1.71%** (r = 0.9995, slope
    1.0148) and reproduces their independently computed sagittal waveform shapes
    (hip |r| = 0.993; knee amplitude within 1.4%). **The pipeline is not
-   generating archive-specific artefacts.**
+   generating archive-specific artifacts.**
 
    Two genuine modelling limitations surfaced, neither visible without an
    external dataset: the **foot segment's long axis is hardcoded to the
