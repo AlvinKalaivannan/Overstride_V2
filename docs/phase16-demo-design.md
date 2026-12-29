@@ -440,7 +440,7 @@ The app must print these verbatim rather than interpolate:
 |---|---|
 | **60 fps, anywhere** | **UNMEASURED.** 100/60 is not an integer, so no clean 60 fps decimation exists on the tune set and none was run. The nearest measured rate on the **tune set** is 50 fps; **no 60 fps figure is shown for a user clip.** |
 | **`[A2]` ANY rate above 30 fps on new footage** | **UNMEASURED, and this is now the explicit rule.** MoVi PG1 is 30.000 fps and there is no higher-rate held-out footage in existence for this pipeline. A 60 fps user clip gets **Row B unchanged** plus a statement that the benefit of the higher rate is unmeasured on new footage. **Row C must not be used to adjust it.** |
-| **phone / consumer footage, at any rate** | **UNMEASURED, and this is the project's largest open gap** (`docs/REVIEW.md` §7.5). MoVi's iPhone cameras ship no calibration and their sync cannot be verified, so the pipeline **refuses** to score them. The demo's own clips are the first phone footage this tool will ever process, and **no error figure applies to them.** The UI says so. |
+| **phone / consumer footage, at any rate** | **Updated 2026-12-29: measured by phase 16B for an iPhone 7, indoors, at 30 fps (`results/phase16b.md`); the rest is UNMEASURED.** As first written: UNMEASURED, and this is the project's largest open gap (`docs/REVIEW.md` §7.5). MoVi's iPhone cameras ship no calibration and their sync cannot be verified, so the pipeline **refuses** to score them. The demo's own clips are the first phone footage this tool will ever process, and **no error figure applies to them.** The UI says so. |
 | **running faster than jogging, outdoors, on a treadmill, in low light** | UNMEASURED. |
 
 **`[A2]` Subtracting Row C from Row B to produce a "60 fps expected error" is
@@ -779,6 +779,9 @@ this project with the runner's consent.
     the two passes, not against the other leg in one pass.
 
 ### What the report will say about this footage
+
+**Superseded 2026-12-29.** Phase 16B measured the iPhone error indoors, and the
+report now quotes it (`overstride.report.CAMERA_NOTE`). The original wording:
 
 > **This clip is consumer phone footage, and no measured error figure applies to
 > it.** Every number in the error budget was measured on calibrated lab cameras

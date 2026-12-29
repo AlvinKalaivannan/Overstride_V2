@@ -234,7 +234,7 @@ def test_row_c_is_present_and_marked_as_tune_set_context(html):
 def test_unmeasured_conditions_are_printed(html):
     assert html.count(UNMEASURED) >= 4
     assert "60 fps, anywhere" in html
-    assert "phone or consumer footage" in html
+    assert "phone footage outdoors, at night" in html
 
 
 def test_the_footer_attributes_every_component(html):
@@ -292,8 +292,8 @@ def test_the_corrected_offset_wording_is_the_one_shown(html):
     assert "largely a per-subject offset" not in html
 
 
-def test_the_phone_row_says_unmeasured_not_refused(html):
-    assert "for phone footage the true error has not been measured" in html
+def test_the_phone_row_says_what_was_and_was_not_measured(html):
+    assert "Phone error has been measured in one setting only" in html
     assert "refuse" not in html.split('id="budget"')[1].split("</section>")[0]
 
 
@@ -302,6 +302,14 @@ def test_the_camera_note_sits_under_the_reading_by_default(html):
     reading = html.split('<section id="reading">')[1].split("</section>")[0]
     assert CAMERA_NOTE in reading
     assert html.index('class="readings"') < html.index(CAMERA_NOTE)
+
+
+def test_the_camera_note_quotes_the_measured_phone_error():
+    from overstride.budget import phone_error
+    from overstride.report import CAMERA_NOTE
+    for key, v in phone_error().items():
+        assert (str(v) if key == "n" else f"{v:.1f}°") in CAMERA_NOTE
+    assert "has not been measured" in CAMERA_NOTE      # the untested settings
 
 
 def test_the_camera_note_is_dropped_only_for_the_measured_camera(clip):

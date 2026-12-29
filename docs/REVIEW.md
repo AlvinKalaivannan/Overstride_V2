@@ -253,6 +253,13 @@ The honest soft spots, listed so review is efficient rather than a hunt.
    at 30 Hz against OptiTrack, **unopened**) and footage filmed for this project
    with consent. **Phase 16A is the latter.**
 
+   **Update, 2026-12-29 (phase 16B): measured for indoor iPhone footage.** The
+   phone's clock was recovered from picture motion, under a separate
+   pre-registration. On ten spent MoVi participants the iPhone 7 scored knee
+   **8.37° near / 8.85° far** and thigh **5.28° / 6.30°**, no worse than PG1 on
+   the same jogs. Outdoor, night and 60 fps phone footage is still unmeasured,
+   and phase 15's own refusal stands. See `results/phase16b.md`.
+
    **One result from the closed half that bears on the whole project.** On
    held-out subjects the error is **almost entirely a per-subject constant
    offset** — MAE tracks `|bias|` at **r = 0.983** (knee) and 0.917 (thigh),

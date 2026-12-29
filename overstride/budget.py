@@ -361,14 +361,27 @@ NOT_MEASURED = (
      f"{UNMEASURED}. MoVi PG1 is 30.000 fps and no higher-rate held-out "
      f"footage exists for this pipeline. A faster clip gets Row B unchanged "
      f"plus this statement. Row C must not be used to adjust it."),
-    ("phone or consumer footage, at any rate",
-     f"{UNMEASURED}. Every error figure here was measured on a calibrated "
-     f"lab machine-vision camera, not a phone, so for phone footage the true "
-     f"error has not been measured. This is the project's largest open gap "
-     f"(docs/REVIEW.md 7.5)."),
+    ("phone footage outdoors, at night, above 30 fps, or from another phone",
+     f"{UNMEASURED}. Phone error has been measured in one setting only: a "
+     f"hand-held iPhone 7, indoors, at 30 fps (results/phase16b.md)."),
     ("running faster than jogging, outdoors, on a treadmill, in low light",
      f"{UNMEASURED}."),
 )
+
+
+def phone_error(results: Path | str = RESULTS) -> dict:
+    """The measured iPhone error, `{(quantity, limb): degrees}` plus `n`.
+
+    It is stated beside Row B and never replaces it or adjusts it.
+    """
+    p = Path(results) / "phase16b_phone.json"
+    if not p.exists():
+        raise MissingSource(f"{p.name} is not in {results}")
+    pooled = json.loads(p.read_text(encoding="utf-8"))["pooled"]
+    out = {tuple(k.split("/")): v["phone"]["mean"] for k, v in pooled.items()}
+    out["n"] = min(v["phone"]["n"] for v in pooled.values())
+    return out
+
 
 # What the user must be told alongside Row B. Both halves are measured, and
 # the second one is the correction committed on 2026-11-03.
