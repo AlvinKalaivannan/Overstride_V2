@@ -178,24 +178,62 @@ def check_person(detected, meta: dict | None = None) -> CheckResult:
         return _res("person", REFUSE, "no frames", None,
                     miss_refuse=MISS_REFUSE_FRAC)
     miss = 1.0 - float(detected.mean())
-    crowded = int((meta or {}).get("frames_crowded", 0) or 0)
+    meta = meta or {}
+    # `frames_crowded` counts every frame with two boxes, duplicates included.
+    # Older metadata has only that, so it stays the conservative fallback.
+    crowded = int(meta.get("frames_multi_person",
+                           meta.get("frames_crowded", 0)) or 0)
+    dup = len(meta.get("duplicate_frames", ()))
     if crowded:
         return _res("person", REFUSE,
                     f"more than one person in {crowded} frames; the pipeline "
                     f"tracks one runner and cannot tell whose limb is whose",
                     miss, miss_refuse=MISS_REFUSE_FRAC)
+    if dup and miss > MISS_REFUSE_FRAC:
+        return _res("person", REFUSE,
+                    f"no usable detection in {miss:.0%} of frames, over the "
+                    f"{MISS_REFUSE_FRAC:.0%} limit; {dup} of them boxed the "
+                    f"runner more than once", miss,
+                    miss_refuse=MISS_REFUSE_FRAC)
     if miss > MISS_REFUSE_FRAC:
         return _res("person", REFUSE,
                     f"no person found in {miss:.0%} of frames, over the "
                     f"{MISS_REFUSE_FRAC:.0%} limit; the sealed test detected "
                     f"100% of frames on 11 of 11 subjects, so this is an input "
                     f"problem", miss, miss_refuse=MISS_REFUSE_FRAC)
+    if dup:
+        return _res("person", WARN,
+                    f"overlapping person boxes in {dup} frames, read as one "
+                    f"runner boxed more than once; {miss:.1%} of frames are "
+                    f"excluded. If anyone else is in shot, do not use this "
+                    f"clip", miss, miss_refuse=MISS_REFUSE_FRAC)
     if miss > 0:
         return _res("person", WARN,
                     f"no person found in {miss:.1%} of frames; those frames "
                     f"are excluded", miss, miss_refuse=MISS_REFUSE_FRAC)
     return _res("person", PASS, f"person found in all {n} frames", 0.0,
                 miss_refuse=MISS_REFUSE_FRAC)
+
+
+def check_legs(kp2d, detected, fps: float) -> CheckResult:
+    """Were the legs read believably? The person check cannot see this."""
+    from overstride.legs import leg_errors
+    detected = np.asarray(detected, bool)
+    joint, side = leg_errors(kp2d, detected, fps)
+    n_joint, n_side = int(joint.sum()), int(side.sum())
+    if not n_joint + n_side:
+        return _res("legs", PASS, "both legs read consistently", 0.0,
+                    refuse=MISS_REFUSE_FRAC)
+    out = 1.0 - float((detected & ~joint & ~side).mean())
+    what = (f"an ankle or knee is on the wrong leg in {n_joint} frames, and "
+            f"left and right trade places in {n_side}")
+    if out > MISS_REFUSE_FRAC:
+        return _res("legs", REFUSE,
+                    f"{what}; {out:.0%} of the frames are unusable, over the "
+                    f"{MISS_REFUSE_FRAC:.0%} limit", out,
+                    refuse=MISS_REFUSE_FRAC)
+    return _res("legs", WARN, f"{what}; those frames are excluded, "
+                f"{out:.1%} of the window in all", out, refuse=MISS_REFUSE_FRAC)
 
 
 def estimate_view_ratio(kp2d) -> float:
@@ -257,6 +295,46 @@ def check_viewpoint(kp2d) -> CheckResult:
                 f"estimated view_ratio {vr:.3f}, side-on", vr, **thr)
 
 
+# --- 6. frame timing (added 2026-11-10, readiness check) -------------------
+# Phones record VARIABLE frame rate: in low light many drop to half rate for
+# stretches. The container then reports an AVERAGE (a 60 fps clip with 0.75 s
+# at 30 reads "52.5 fps") and the fps check above passes it. Per-frame angles
+# are unaffected, but stride durations and cadence assume even spacing, and
+# part of the clip ran below the rate the fps check assumed. So: warn, with
+# the slowest stretch named. An interval is "slow" when it is 1.25x the
+# clip's median interval or longer.
+TIMING_SLOW_RATIO = 1.25
+
+
+def check_frame_timing(timestamps_ms) -> CheckResult:
+    ts = np.asarray(timestamps_ms, dtype=float)
+    ts = ts[np.isfinite(ts)]
+    if ts.size < 3:
+        return _res("timing", WARN, "could not read per-frame timestamps, so "
+                    "a variable frame rate cannot be ruled out", None)
+    dt = np.diff(ts)
+    dt = dt[dt > 0]
+    if dt.size < 2:
+        return _res("timing", WARN, "per-frame timestamps do not advance; "
+                    "the frame timing cannot be checked", None)
+    med = float(np.median(dt))
+    slow = dt >= TIMING_SLOW_RATIO * med
+    share = float(slow.mean())
+    if not slow.any():
+        return _res("timing", PASS,
+                    f"constant frame rate, {1000.0 / med:.1f} fps", 0.0,
+                    slow_ratio=TIMING_SLOW_RATIO)
+    slowest = 1000.0 / float(dt.max())
+    return _res("timing", WARN,
+                f"variable frame rate: {share:.0%} of the frame intervals are "
+                f"long, the slowest at {slowest:.0f} fps against "
+                f"{1000.0 / med:.0f} fps elsewhere -- phones do this in low "
+                f"light. Angles are measured per frame and are unaffected, "
+                f"but stride durations and cadence assume even spacing. Set "
+                f"the phone to a fixed frame rate and film in more light",
+                share, slow_ratio=TIMING_SLOW_RATIO)
+
+
 def pre_decode_checks(info) -> list[CheckResult]:
     """Checks 1-3, from the clip's properties. Run before decoding."""
     return [check_fps(info.fps),
@@ -264,9 +342,11 @@ def pre_decode_checks(info) -> list[CheckResult]:
             check_length(info.n_frames, info.fps)]
 
 
-def post_detect_checks(kp2d, detected, meta=None) -> list[CheckResult]:
-    """Checks 4-5, from the detected 2D. Run before anything is reported."""
-    return [check_person(detected, meta), check_viewpoint(kp2d)]
+def post_detect_checks(kp2d, detected, meta=None,
+                       fps: float = 30.0) -> list[CheckResult]:
+    """The checks on the detected 2D. Run before anything is reported."""
+    return [check_person(detected, meta), check_legs(kp2d, detected, fps),
+            check_viewpoint(kp2d)]
 
 
 def verdict(results) -> str:

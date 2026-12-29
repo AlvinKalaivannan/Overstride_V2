@@ -18,8 +18,10 @@ copy of the JSON and watching the output move.
   method reaches on held-out subjects of the dataset the checkpoint was
   fine-tuned on. It exists so the in-domain/cross-lab gap is visible, and for
   no other purpose. **Never shown as the expected error for a user clip.**
-* **Row B -- held-out lab footage at 30 fps. The honest headline.** The sealed
-  test: 5 subjects never opened, pipeline pinned by content hash, run once.
+* **Row B -- independent lab footage at 30 fps. The honest headline.** The 5
+  sealed subjects, re-run with whole-frame detection, which is what the demo
+  runs (`scripts/phase16a_fullframe.py`). `phase15_sealed.json` stays the
+  record of the original run and is not quoted for the demo.
   **This is the expected error on new footage.**
 * **Row C -- frame-rate penalties, measured on the tune set.** Shown in its own
   panel as context for the filming instructions.
@@ -84,16 +86,17 @@ ROW_A_CONDITIONS = (
     "checkpoint was fine-tuned on -- in-domain performance on held-out "
     "subjects of the TRAINING dataset")
 ROW_B_CONDITIONS = (
-    "MoVi PG1, 800x600, 30.000 fps, side-on, jogging; 5 subjects never opened "
-    "before the run, pipeline pinned by content hash, pre-registration pushed "
-    "before a single byte was downloaded, run once")
+    "MoVi PG1, 800x600, 30.000 fps, side-on, jogging; the 5 sealed subjects, "
+    "re-run after the demo moved to whole-frame detection. That setting was "
+    "chosen on phone clips, not on these subjects, but they had already been "
+    "used once, so this is not a fresh held-out test")
 ROW_C_CONDITIONS = (
     "AthleticsPose, generic COCO detections, paired per subject against a "
     "native 100 Hz reference. IN-DOMAIN on the tune set, not on new footage")
 
 ROW_LABELS = {
     "A": "best case: in-domain lab data at 100 Hz",
-    "B": "expected error: measured on held-out lab footage at 30 fps",
+    "B": "expected error: measured on independent lab footage at 30 fps",
     "C": "why we ask for 60 fps: tune-set context",
 }
 
@@ -285,7 +288,7 @@ def load_budget(results: Path | str = RESULTS) -> Budget:
     # Load every cited file up front: a missing file is a broken install, not
     # a missing cell, and it must not be swallowed by the per-cell handler
     # below. (It was, before `tests/test_budget.py` caught it.)
-    for name in ("phase15_sealed.json", "phase15e.json", "phase15f.json"):
+    for name in ("phase16a_fullframe.json", "phase15e.json", "phase15f.json"):
         doc(name)
 
     cells: list[Cell] = []
@@ -311,17 +314,17 @@ def load_budget(results: Path | str = RESULTS) -> Budget:
         for limb in ("near", "far"):
             base = f"pooled/detected/{q}/{limb}"
             try:
-                value = float(resolve(doc("phase15_sealed.json"),
+                value = float(resolve(doc("phase16a_fullframe.json"),
                                       f"{base}/mae"))
-                ci = resolve(doc("phase15_sealed.json"), f"{base}/ci95")
-                bias = float(resolve(doc("phase15_sealed.json"),
+                ci = resolve(doc("phase16a_fullframe.json"), f"{base}/ci95")
+                bias = float(resolve(doc("phase16a_fullframe.json"),
                                      f"{base}/bias"))
             except MissingSource:
                 continue
             cells.append(Cell(
                 row="B", quantity=q, limb=limb, value=value,
                 ci=(float(ci[0]), float(ci[1])), bias=bias,
-                source_file="results/phase15_sealed.json",
+                source_file="results/phase16a_fullframe.json",
                 source_path=f"{base}/mae", conditions=ROW_B_CONDITIONS,
                 fps=ROW_B_FPS, kind="mae"))
 
@@ -371,7 +374,7 @@ NOT_MEASURED = (
 # the second one is the correction committed on 2026-11-03.
 ROW_B_CAVEATS = (
     # Wording from results/phase15_sealed.md, "Correction, 2026-11-03".
-    "Bias explains the between-subject differences in error (r = 0.983 knee, "
+    "In the original sealed run, bias explains the between-subject differences in error (r = 0.983 knee, "
     "0.917 thigh), but the within-subject SD is 4.5-9.7°, so most of the "
     "error is not a removable offset: even an oracle per-subject correction "
     "would cut the error by only 17% (knee) and 11% (thigh).",

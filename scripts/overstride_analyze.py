@@ -9,7 +9,7 @@ sockets cannot leak a frame.
     2  checks     section 4 checks 1-3; refuse BEFORE decoding
     3  decode     the analysis window only
     3b resize     short side -> 600 px, matching the measured condition
-    4  detect     Keypoint R-CNN on a tracked person crop
+    4  detect     Keypoint R-CNN on the whole frame
     5  checks     checks 4-5 on the detected 2D; refuse here
     6  prepare    coco17_to_h36m17 -> scores_to_train_scale
     7  lift       81-frame overlapping windows -> 3D
@@ -37,6 +37,8 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+import webbrowser
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -47,11 +49,14 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from overstride.analyze import analyze_frames  # noqa: E402
 from overstride.budget import load_budget  # noqa: E402
-from overstride.checks import (ClipRefused, post_detect_checks,  # noqa: E402
+from overstride.checks import (ClipRefused, check_frame_timing,  # noqa: E402
+                               post_detect_checks,
                                pre_decode_checks, raise_if_refused, verdict)
 from overstride.nearside import normalize_side  # noqa: E402
+from overstride.poses import choose_moments  # noqa: E402
 from overstride.preprocess import probe  # noqa: E402
 from overstride.report import write_report  # noqa: E402
+from overstride.video import write_video  # noqa: E402
 from overstride.strides import (STRIDE_COUNT_BAR,  # noqa: E402
                                 STRIDE_COUNT_CLIPS,
                                 STRIDE_COUNT_CLIPS_PASSED, segment)
@@ -62,7 +67,11 @@ WINDOW_S = 8.0
 def choose_window(info, window=None) -> tuple[int, int]:
     """The analysis window, as (first frame, last frame + 1)."""
     if window:
-        return int(window[0]), int(window[1])
+        lo, hi = int(window[0]), min(int(window[1]), info.n_frames)
+        if lo < 0 or hi <= lo:
+            raise SystemExit(f"--window {window[0]} {window[1]} is not a frame "
+                             f"range inside this {info.n_frames}-frame clip")
+        return lo, hi
     cap = int(round(WINDOW_S * info.fps))
     if info.n_frames <= cap:
         return 0, info.n_frames
@@ -78,14 +87,16 @@ def decode(path: Path, lo: int, hi: int):
         raise SystemExit(f"cannot open {path}")
     fps = float(cap.get(cv2.CAP_PROP_FPS))
     cap.set(cv2.CAP_PROP_POS_FRAMES, lo)
-    frames = []
+    frames, stamps = [], []
     for _ in range(hi - lo):
         good, img = cap.read()
         if not good:
             break
         frames.append(img)
+        # the decoder's own presentation time, so a variable frame rate shows
+        stamps.append(float(cap.get(cv2.CAP_PROP_POS_MSEC)))
     cap.release()
-    return frames, fps
+    return frames, fps, stamps
 
 
 def _print_checks(checks) -> None:
@@ -104,6 +115,15 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=Path("report.html"))
     ap.add_argument("--window", type=int, nargs=2, metavar=("START", "END"),
                     help="frame range to analyse; default is the middle 8 s")
+    ap.add_argument("--video", type=Path, metavar="OUT.mp4",
+                    help="also write the clip with the skeleton and the "
+                         "angles drawn on every frame")
+    ap.add_argument("--slow", type=float, default=1.0, metavar="N",
+                    help="play the --video N times slower, e.g. 4")
+    ap.add_argument("--open", action="store_true",
+                    help="open the finished report, and the video if one was "
+                         "written, in their default programs. "
+                         "It is a local file; nothing is uploaded")
     ap.add_argument("--stride-average", action="store_true",
                     help=f"opt in to stride averaging. M3's count bar "
                          f"({STRIDE_COUNT_BAR}) came out "
@@ -124,6 +144,10 @@ def main(argv=None) -> int:
                          "measured on. Without it the report states that "
                          "the error is unmeasured for phone video")
     args = ap.parse_args(argv)
+    if not args.slow > 0:
+        ap.error("--slow must be greater than 0")
+    if args.video and args.video.resolve() == args.clip.resolve():
+        ap.error("--video would overwrite the clip")
 
     near = normalize_side(args.near_side)
     if not args.clip.exists():
@@ -134,7 +158,10 @@ def main(argv=None) -> int:
     print(f"{args.clip.name}: {info.n_frames} frames, {info.fps:.3g} fps, "
           f"{info.width}x{info.height}, {info.duration_s:.1f} s")
 
-    pre = pre_decode_checks(info)
+    lo, hi = choose_window(info, args.window)
+    # an explicit window is judged on ITS length, not the whole clip's
+    judged = replace(info, n_frames=hi - lo) if args.window else info
+    pre = pre_decode_checks(judged)
     _print_checks(pre)
     try:
         raise_if_refused(pre)
@@ -143,11 +170,12 @@ def main(argv=None) -> int:
         print("No numbers are emitted. Nothing was processed.")
         return 2
 
-    lo, hi = choose_window(info, args.window)
     print(f"  analysing frames {lo}-{hi} ({(hi - lo) / info.fps:.1f} s)")
-    frames, fps = decode(args.clip, lo, hi)
+    frames, fps, stamps = decode(args.clip, lo, hi)
     if not frames:
         raise SystemExit("decoded no frames")
+    timing = [check_frame_timing(stamps)]
+    _print_checks(timing)
 
     from phase3_infer import load_model
     from phase7_inference_fix import CKPT_FOR
@@ -156,27 +184,38 @@ def main(argv=None) -> int:
         raise SystemExit("the lifter checkpoint is missing; refusing to run")
 
     print(f"  detecting and lifting {len(frames)} frames "
-          f"(~0.7 s per frame, so this takes minutes)")
+          f"(~1 s per frame, so this takes minutes)")
     res = analyze_frames(frames, fps or info.fps, lifter,
                          near_side=args.near_side, resize=not args.no_resize)
 
-    post = post_detect_checks(res.kp2d, res.detected, res.detect_meta)
+    post = timing + post_detect_checks(res.kp2d, res.detected,
+                                       res.detect_meta, res.fps)
     _print_checks(post)
     try:
         raise_if_refused(post)
     except ClipRefused as e:
         print(f"\nREFUSED after detection: {e}")
         print("No numbers are emitted.")
+        if args.video:
+            write_video(args.video, frames, res, load_budget(),
+                        slow=args.slow, refused=True)
+            print(f"wrote {args.video}: what the detector saw, no angles")
+            if args.open:
+                webbrowser.open(args.video.resolve().as_uri())
         return 2
 
     strides = None
     if args.stride_average:
-        strides = segment(res.angles, res.fps, detected=res.detected)
+        strides = segment(res.angles, res.fps, detected=res.usable)
         print(f"  strides: left {strides.count['l']}, "
               f"right {strides.count['r']}, "
               f"usable {strides.ok}")
         for r in strides.reasons:
             print(f"    - {r}")
+
+    side_view = choose_moments(res)
+    if side_view.kind == "none":
+        print(f"  no side view in the report: {side_view.reason}")
 
     out = write_report(args.out, res, strides=strides, checks=pre + post,
                        budget=load_budget(), clip_name=args.clip.name,
@@ -185,6 +224,16 @@ def main(argv=None) -> int:
     took = time.perf_counter() - t0
     print(f"\nwrote {out}  ({out.stat().st_size / 1024:.0f} KB) in "
           f"{took / 60:.1f} min  [{verdict(pre + post)}]")
+
+    if args.video:
+        write_video(args.video, frames, res, load_budget(),
+                    measured_camera=args.measured_camera, slow=args.slow)
+        print(f"wrote {args.video}")
+
+    if args.open:
+        webbrowser.open(out.resolve().as_uri())
+        if args.video:
+            webbrowser.open(args.video.resolve().as_uri())
 
     if args.debug:
         dbg = out.with_name(out.stem + "-debug.html")

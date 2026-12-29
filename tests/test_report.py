@@ -156,7 +156,7 @@ def test_a_failed_segmentation_falls_back_to_per_frame_traces(clip):
     bad.ok = False
     bad.reasons = ["left leg: only 1 usable stride(s), fewer than 3"]
     out = render(res, strides=bad, checks=checks, frames=None)
-    assert "Strides were not segmented" in out
+    assert "not a stride average" in out
     assert "only 1 usable stride" in out
     assert "Stride cycles found" not in out
     assert "highest value in the clip" in out
@@ -165,7 +165,7 @@ def test_a_failed_segmentation_falls_back_to_per_frame_traces(clip):
 def test_no_strides_at_all_still_renders(clip):
     res, _frames, checks = clip
     out = render(res, strides=None, checks=checks, frames=None)
-    assert "no stride segmentation was run" in out
+    assert "Averaging was not asked for" in out
     assert "<title>" in out
 
 
@@ -219,7 +219,7 @@ def test_the_scope_section_says_what_is_not_measured(html):
 
 
 def test_the_budget_section_cites_its_sources(html):
-    assert "results/phase15_sealed.json" in html
+    assert "results/phase16a_fullframe.json" in html
     assert "pooled/detected/knee_from_segments/near/mae" in html
     assert "results/phase15e.json" in html
 
@@ -276,7 +276,7 @@ def test_no_plus_minus_precedes_a_row_b_figure(html):
 
 def test_the_reading_names_the_error_for_what_it_is(html):
     assert html.count("typical error") >= 4
-    assert html.count("(mean absolute error, held-out lab footage)") == 4
+    assert html.count("(mean absolute error, independent lab footage)") == 4
 
 
 def test_the_error_graphic_is_labelled_as_the_interval_of_the_figure(html):

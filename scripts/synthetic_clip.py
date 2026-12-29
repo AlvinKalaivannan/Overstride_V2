@@ -243,7 +243,8 @@ def main() -> int:
                     width=FRAME_W, height=FRAME_H, n_frames=args.frames,
                     duration_s=args.frames / args.fps)
     checks = (pre_decode_checks(info)
-              + post_detect_checks(res.kp2d, res.detected, res.detect_meta))
+              + post_detect_checks(res.kp2d, res.detected, res.detect_meta,
+                                   res.fps))
     strides = segment(res.angles, res.fps) if args.stride_average else None
 
     out = write_report(args.out, res, strides=strides, checks=checks,

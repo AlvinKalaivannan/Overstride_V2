@@ -67,6 +67,13 @@ from phase7_inference_fix import lift  # noqa: E402
 
 MODEL_FPS = 100.0          # AthleticsPose Timebase.Frequency; docs/data-inventory.md 8.1
 PERSON_SCORE = 0.90
+# Two boxes are the same person when at least this share of the SMALLER one lies
+# inside the other. NMS compares IoU, which is tiny for a hood-sized box inside a
+# body-sized one, so such duplicates survive it. Set on ONE phone clip (IMG_8730:
+# 7 duplicates at 0.60-1.00, 1 background box at 0.39) and NOT validated on a
+# clip with two real people. A bystander mostly hidden behind the runner can
+# also exceed it, which is why merged frames are excluded, never trusted.
+SAME_PERSON_CONTAINMENT = 0.50
 # MEASURED HARMFUL, 2026-10-20 -- off by default. See results/phase13.md.
 # 10 Hz was chosen to match the Ferber pipeline's own filter and justified as
 # "the lifter was trained on temporally coherent input". The lifter was trained
@@ -208,6 +215,25 @@ def crop_window(box: np.ndarray, h: int, w: int,
             min(w, int(x1 + mx)), min(h, int(y1 + my)))
 
 
+def containment(a, b) -> float:
+    """Intersection over the SMALLER box's area. 0 when they do not overlap."""
+    iw = min(a[2], b[2]) - max(a[0], b[0])
+    ih = min(a[3], b[3]) - max(a[1], b[1])
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    smaller = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return float(iw * ih / smaller) if smaller > 0 else 0.0
+
+
+def count_distinct(boxes) -> int:
+    """How many separate people a set of boxes describes, largest box first."""
+    kept: list = []
+    for b in sorted(boxes, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1])):
+        if all(containment(b, k) < SAME_PERSON_CONTAINMENT for k in kept):
+            kept.append(b)
+    return len(kept)
+
+
 def detect_coco17(frames: list, crop: bool = True,
                   model=None) -> tuple[np.ndarray, dict]:
     """COCO-17 keypoints per frame from torchvision Keypoint R-CNN.
@@ -261,10 +287,11 @@ def detect_coco17(frames: list, crop: bool = True,
         k = out["keypoints"][best].numpy()[:, :2] + np.array([x0, y0])
         return (k, out["keypoints_scores"][best].numpy(),
                 out["boxes"][best].numpy() + np.array([x0, y0, x0, y0]),
-                int((scores > PERSON_SCORE).sum()))
+                out["boxes"].numpy()[scores > PERSON_SCORE])
 
     kp = np.zeros((len(frames), 17, 3), dtype=np.float64)
     found, crowded, redetects, cropped = 0, 0, 0, 0
+    distinct, duplicates = 0, []
     win: tuple[int, int, int, int] | None = None
     with torch.no_grad():
         for i, bgr in enumerate(frames):
@@ -280,9 +307,14 @@ def detect_coco17(frames: list, crop: bool = True,
             if got is None:
                 win = None
                 continue
-            k, scores, box, n_people = got
+            k, scores, box, people = got
             cropped += int(win is not None)
-            crowded += int(n_people > 1)
+            if len(people) > 1:
+                crowded += 1
+                if count_distinct(people) > 1:
+                    distinct += 1
+                else:
+                    duplicates.append(i)
             kp[i, :, :2], kp[i, :, 2] = k, scores
             found += 1
             win = crop_window(box, h, w) if crop else None
@@ -290,6 +322,8 @@ def detect_coco17(frames: list, crop: bool = True,
                 print(f"    detected {i + 1}/{len(frames)} frames "
                       f"({cropped} on a crop, {redetects} re-detections)")
     return kp, {"frames_with_person": found, "frames_crowded": crowded,
+                "frames_multi_person": distinct,
+                "duplicate_frames": duplicates,
                 "frames_on_crop": cropped, "full_frame_redetections": redetects,
                 "detector_min_size": min(h, w)}
 

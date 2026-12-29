@@ -42,6 +42,7 @@ if str(REPO / "scripts") not in sys.path:
 
 from overstride.budget import (NOT_MEASURED, ROW_B_CAVEATS,  # noqa: E402
                                ROW_LABELS, UNMEASURED, Budget, load_budget)
+from overstride import poses  # noqa: E402
 from overstride.strides import (STRIDE_COUNT_BAR,  # noqa: E402
                                 STRIDE_COUNT_CLIPS,
                                 STRIDE_COUNT_CLIPS_PASSED,
@@ -161,7 +162,7 @@ def overlay_frames(frames, kp2d, detected=None, n: int = N_OVERLAY_FRAMES,
             if abs(pa).sum() == 0 or abs(pb).sum() == 0:
                 continue
             colour = ((236, 196, 92) if (a, b) in LEFT_BONES
-                      else (92, 79, 29))          # BGR: left warm, right dark
+                      else (92, 79, 29))          # BGR: left bright, right dark
             cv2.line(img, tuple(np.round(pa).astype(int)),
                      tuple(np.round(pb).astype(int)), colour, 2, cv2.LINE_AA)
         for j in range(kp.shape[0]):
@@ -192,6 +193,16 @@ def _path(xs, ys) -> str:
     if not pts:
         return ""
     return "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in pts)
+
+
+def _line_path(xs, ys) -> str:
+    """Like `_path`, but a missing frame leaves a gap rather than a bridge."""
+    out, pen_down = [], False
+    for x, y in zip(xs, ys):
+        if np.isfinite(y):
+            out.append(f"{'L' if pen_down else 'M'} {x:.2f} {y:.2f}")
+        pen_down = bool(np.isfinite(y))
+    return " ".join(out)
 
 
 def trace_svg(series: dict, title: str, y_label: str, x_label: str,
@@ -250,7 +261,7 @@ def trace_svg(series: dict, title: str, y_label: str, x_label: str,
                     f'<path class="band {cls}" d="{fwd} L '
                     + " L ".join(f"{x:.2f} {y:.2f}" for x, y in back)
                     + ' Z"/>')
-        d = _path([X(i) for i in range(len(arr))], [Y(v) for v in arr])
+        d = _line_path([X(i) for i in range(len(arr))], [Y(v) for v in arr])
         if d:
             body.append(f'<path class="line {cls}" d="{d}"/>')
             last = [i for i, v in enumerate(arr) if np.isfinite(v)]
@@ -463,20 +474,20 @@ footer li{margin:.35em 0}
 def _reading_block(quantity_label: str, side: str, limb: str, peak,
                    spread, n_strides: int, quote, stride_ok: bool) -> str:
     err = (f'typical error <span class="n">{_f(quote.cell.value)}°</span> '
-           f'(mean absolute error, held-out lab footage), {quote.limb} limb'
+           f'(mean absolute error, independent lab footage), {quote.limb} limb'
            if quote.cell is not None else
            f'<span class="unmeasured">{UNMEASURED}</span>')
     bar = (uncertainty_bar(quote.cell.value, quote.cell.ci)
            + f'<p class="ubar-key">Dot: the typical error. Bar: the 95% '
              f'interval of that error figure, '
-             f'<span class="n">{quote.ci_text}</span>, across five held-out '
+             f'<span class="n">{quote.ci_text}</span>, across five lab '
              f'subjects. It is not a range of the angle.</p>'
            if quote.cell is not None else "")
     if stride_ok and n_strides:
         sub = (f"mean of {n_strides} stride{'s' if n_strides != 1 else ''}"
                f"; stride-to-stride SD {_f(spread)}°")
     else:
-        sub = "highest value in the clip; strides were not segmented"
+        sub = "highest value in the clip, not a stride average"
     return (
         f'<div class="reading">'
         f'<p class="who"><b>{_e(SIDE_NAME[side])} leg</b> '
@@ -603,7 +614,7 @@ def _footer(clip: str, fps: float, n_frames: int, width: int, height: int,
     return (
         f'<footer><p><b>How this clip was processed.</b> '
         f'{_e(clip)}, {n_frames} frames at {fps:.3g} fps, {_e(res)}; detected '
-        f'with Keypoint R-CNN on a tracked person crop, lifted to 3D with '
+        f'with Keypoint R-CNN on the whole frame, lifted to 3D with '
         f'MotionAGFormer over overlapping 81-frame windows, angles taken '
         f'against the level-camera vertical. Near side declared '
         f'<b>{_e(SIDE_NAME[near_side])}</b>. Stride cycles bounded at '
@@ -707,10 +718,10 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
             f'default run shows.</p></div>')
     else:
         reasons = ("; ".join(strides.reasons) if strides is not None
-                   else "no stride segmentation was run")
+                   else "Averaging was not asked for")
         stride_note = (
-            f'<div class="note caution"><p><b>Strides were not segmented, so '
-            f'these are per-frame traces.</b> {_e(reasons)}. Stride averaging '
+            f'<div class="note caution"><p><b>These are per-frame traces, '
+            f'not a stride average.</b> {_e(reasons)}. Stride averaging '
             f'is a convenience and is not part of the error budget, so '
             f'nothing above depends on it.</p></div>')
 
@@ -769,12 +780,17 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
     # --- the frames --------------------------------------------------------
     strip = ""
     if frames is not None:
-        shots = overlay_frames(frames, result.kp2d, result.detected)
+        # keypoints are in the resized frame; the frames here are the originals
+        from overstride.video import scale_keypoints
+        kp = (None if result.kp2d is None or not len(frames) else
+              scale_keypoints(result.kp2d, result.height, frames[0].shape[0]))
+        shots = overlay_frames(frames, kp, result.usable)
         if shots:
             strip = (
                 '<section id="frames"><h2>What the detector saw</h2>'
                 '<p>Evenly spaced frames with the detected skeleton drawn '
-                'over them. Warm lines are the left side. If these do not '
+                'over them. The bright lines are the left side, the dark '
+                'lines the right. If these do not '
                 'follow the runner, nothing below them means anything.</p>'
                 '<div class="strip">'
                 + "".join(f'<figure><img alt="detected skeleton, frame {i}" '
@@ -795,7 +811,8 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
                   f'{result.n_frames} frames',
                   f'{result.fps:.3g} fps',
                   f'{result.width}×{result.height}',
-                  f'runner found in {detected} of {result.n_frames}',
+                  f'runner found in {detected} of {result.n_frames}, '
+                  f'legs usable in {int(result.usable.sum())}',
                   f'near side declared {_e(SIDE_NAME[result.near_side])}',
                   _e(today or date.today().isoformat()))
     meta = ('<p class="meta">'
@@ -807,7 +824,7 @@ def render(result, strides=None, checks=None, budget: Budget | None = None,
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Overstride measurement report — {_e(clip_name)}</title>
-<style>{CSS}</style>
+<style>{CSS}{poses.CSS}</style>
 </head>
 <body>
 <main>
@@ -826,8 +843,10 @@ part of the reading, not a footnote to it.</p>
 {warn}
 </section>
 
+{poses.section(result, quotes)}
+
 <section id="traces">
-<h2>Stride-averaged traces</h2>
+<h2>{"Stride-averaged traces" if stride_ok else "Per-frame traces"}</h2>
 {stride_note}
 <div class="charts">{"".join(charts)}</div>
 {stride_table}

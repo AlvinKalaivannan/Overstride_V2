@@ -31,7 +31,7 @@ from overstride.budget import (EXPERIMENTAL, NOT_MEASURED,  # noqa: E402
                                Budget, MissingSource, load_budget, resolve)
 
 RESULTS = REPO / "results"
-SOURCES = ("phase15_sealed.json", "phase15e.json", "phase15f.json")
+SOURCES = ("phase16a_fullframe.json", "phase15e.json", "phase15f.json")
 
 
 @pytest.fixture(scope="module")
@@ -71,12 +71,12 @@ def test_the_values_are_not_hardcoded(tmp_path):
     """
     for name in SOURCES:
         shutil.copy(RESULTS / name, tmp_path / name)
-    sealed = json.loads((tmp_path / "phase15_sealed.json").read_text(
+    sealed = json.loads((tmp_path / "phase16a_fullframe.json").read_text(
         encoding="utf-8"))
     before = sealed["pooled"]["detected"]["knee_from_segments"]["near"]["mae"]
     sealed["pooled"]["detected"]["knee_from_segments"]["near"]["mae"] = (
         before + 1.0)
-    (tmp_path / "phase15_sealed.json").write_text(json.dumps(sealed),
+    (tmp_path / "phase16a_fullframe.json").write_text(json.dumps(sealed),
                                                   encoding="utf-8")
 
     patched = load_budget(tmp_path)
@@ -108,7 +108,7 @@ def test_row_a_is_labelled_the_best_case_in_domain(budget):
 def test_row_b_is_the_sealed_test_at_30_fps(budget):
     for cell in budget.row("B"):
         assert cell.fps == ROW_B_FPS
-        assert "sealed" in cell.source_file or "never opened" in cell.conditions
+        assert "not a fresh held-out test" in cell.conditions
         assert cell.ci is not None and cell.ci[0] < cell.value < cell.ci[1]
         assert cell.bias is not None
 

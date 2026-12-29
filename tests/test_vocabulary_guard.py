@@ -155,7 +155,8 @@ def test_the_demo_surface_is_covered():
     py, _htm = surface()
     names = {p.name for p in py}
     for expect in ("analyze.py", "budget.py", "checks.py", "nearside.py",
-                   "report.py", "strides.py", "overstride_analyze.py"):
+                   "report.py", "strides.py", "video.py", "legs.py",
+                   "overstride_analyze.py"):
         assert expect in names, f"{expect} is not guarded"
 
 

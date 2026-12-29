@@ -1,0 +1,132 @@
+{
+  "what": "The five sealed MoVi subjects, re-run with whole-frame detection. Nothing else in the pipeline changed.",
+  "role": "NOT held-out: the subjects were already spent. The setting was chosen on phone clips before this ran.",
+  "pooled": {
+    "detected": {
+      "knee_from_segments": {
+        "near": {
+          "mae": 8.529988040699802,
+          "ci95": [
+            6.1076001624036405,
+            11.62832029138576
+          ],
+          "bias": 5.634129326698963,
+          "n_subjects": 5
+        },
+        "far": {
+          "mae": 9.331712230865167,
+          "ci95": [
+            6.986119955056722,
+            11.49382409870183
+          ],
+          "bias": 6.425741723018243,
+          "n_subjects": 5
+        }
+      },
+      "thigh": {
+        "near": {
+          "mae": 5.230414250753173,
+          "ci95": [
+            4.258665871859625,
+            6.2100659944562
+          ],
+          "bias": -3.4624368178196363,
+          "n_subjects": 5
+        },
+        "far": {
+          "mae": 7.599176598178177,
+          "ci95": [
+            5.742815021018101,
+            9.591872490580728
+          ],
+          "bias": -6.229195761399359,
+          "n_subjects": 5
+        }
+      },
+      "trunk": {
+        "near": {
+          "mae": 5.200300321865701,
+          "ci95": [
+            4.687936277980597,
+            5.870174347436685
+          ],
+          "bias": -2.431346953143311,
+          "n_subjects": 5
+        },
+        "far": {
+          "mae": 5.135772775689214,
+          "ci95": [
+            4.670195085412919,
+            5.729815286610264
+          ],
+          "bias": -2.386774659348324,
+          "n_subjects": 5
+        }
+      }
+    }
+  },
+  "paired_minus_crop": {
+    "knee_from_segments": {
+      "near": {
+        "delta": 0.1198393168747156,
+        "ci95": [
+          -0.2490590807188955,
+          0.6480612934536062
+        ],
+        "subjects_worse": 2,
+        "n_subjects": 5
+      },
+      "far": {
+        "delta": 0.6470176354369885,
+        "ci95": [
+          0.11154638802634409,
+          1.3739173884545086
+        ],
+        "subjects_worse": 4,
+        "n_subjects": 5
+      }
+    },
+    "thigh": {
+      "near": {
+        "delta": -0.17037930600959578,
+        "ci95": [
+          -0.6821949118459635,
+          0.1710086511370564
+        ],
+        "subjects_worse": 2,
+        "n_subjects": 5
+      },
+      "far": {
+        "delta": 0.2271409067112075,
+        "ci95": [
+          -0.045322946224975166,
+          0.4996047596473902
+        ],
+        "subjects_worse": 3,
+        "n_subjects": 5
+      }
+    },
+    "trunk": {
+      "near": {
+        "delta": 0.04257821207032055,
+        "ci95": [
+          -0.0402122772514776,
+          0.1253687013921187
+        ],
+        "subjects_worse": 3,
+        "n_subjects": 5
+      },
+      "far": {
+        "delta": 0.036761609613024146,
+        "ci95": [
+          -0.04056879833888978,
+          0.11409201756493807
+        ],
+        "subjects_worse": 3,
+        "n_subjects": 5
+      }
+    }
+  },
+  "frames_detected": 1122,
+  "frames": 1122
+}

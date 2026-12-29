@@ -1299,3 +1299,79 @@ The duration CV falling by about two-thirds shows that peak flexion is the
 sharper event, as the design argued. The count bar is reported as it came out,
 and the default stays **per-frame traces, stride averaging opt-in**. That
 decision does not rest on the re-run.
+
+---
+
+## Addition, 2026-12-28: the side view, and the check it needed first
+
+**Side view (`overstride/poses.py`).** One new report section after the
+reading: five skeleton poses from one real near-leg stride, and both legs'
+knee flexion and thigh inclination over the same frames. Why: the report gave
+angles with no picture of what they are angles *of*. It is drawn in the plane
+the angles are measured in (`sagittal_basis`), so the drawing and the numbers
+cannot disagree, and a test recomputes one from the other. Inline SVG, no
+script, no foot, no trunk number, no health output. Stride detection still
+fails its count bar, so it only picks the window, and the text says so. If it
+fails, five consecutive moments are drawn and labelled as that.
+
+**Leg check (`overstride/legs.py`).** The first real clips showed frames where a
+joint sat on the wrong leg, or left and right had traded labels. The person
+check passes these, and they printed knee angles no knee has. They are now
+excluded, and over 20% unusable frames refuses the clip, the same limit as for
+missing detections. It flags only. The lifter's input is unchanged, and
+`AnalysisResult.angles_raw` keeps every frame, which is what the sealed-number
+regression reads.
+
+| | swaps found | other wrong legs found | good frames flagged |
+|---|---|---|---|
+| AthleticsPose, 25 fps (tune set, limits set here) | 146 / 146 | 32 / 39 | 43 / 7,748 |
+| two spent MoVi subjects (not used for the limits) | 13 / 17 | 18 / 21 wrong frames of either kind | 25 / 325 |
+
+**A mistake found on the way.** The first version compared each frame with the
+whole clip. When a MoVi subject turned round, one tracking slip inverted every
+label after it: 124 good frames were flagged as swapped, and one of the two
+clips was refused. That broke the `[A5]` rule that the budget's own footage must
+pass. The comparison is now with the second around each frame, and both clips
+pass with a warning. **Limit:** a swap longer than about half a second is not
+found.
+
+**Real clips so far: none passes.** The phone clip is refused (48% of a trimmed
+window unusable), and so is a 360p, 25 fps test clip (53%).
+
+---
+
+## Change, 2026-12-28: detection searches the whole frame
+
+**What was wrong.** After the first frame, `detect_coco17(crop=True)` detects on
+a padded crop, and torchvision scales that crop back up to the 600 px working
+size. A runner who already fills much of the frame reaches the network
+oversized, and the legs are lost. The lab footage never showed it. The phone
+clips did, and their refusals above were first put down to the footage alone.
+
+**What changed.** `analyze_frames(crop=False)` is the default. `crop=True`
+remains, so the sealed numbers still reproduce, and the regression test now pins
+both settings. `video_kinematics.py` and the angle functions are untouched.
+
+**Evidence, in this order.** Phone and web clips first: fewer misread frames on
+16 of 18 stretches, one tie, one worse. The operator approved the switch. Then
+the five sealed subjects were re-run once (`scripts/phase16a_fullframe.py`).
+
+| MAE | crop (sealed) | whole frame | paired difference |
+|---|---|---|---|
+| knee, near | 8.410° | 8.530° | +0.120° [-0.249, +0.648] |
+| knee, far | 8.685° | 9.332° | **+0.647° [+0.112, +1.374]** |
+| thigh, near | 5.401° | 5.230° | -0.170° [-0.682, +0.171] |
+| thigh, far | 7.372° | 7.599° | +0.227° [-0.045, +0.500] |
+
+The far knee is worse and the interval excludes zero. That is the price of the
+switch, and Row B now quotes the whole-frame figures. The subjects were already
+spent, so this is a re-measurement, not a held-out test.
+
+**`IMG_8730` now passes on its full 6.2 s**, with 9.7% of frames excluded. The
+check is sensitive on short windows: its last 3 s judged alone gave 15.9% here
+and 20.9% on keypoints that differ by a median of 0.2 px. A 3 s clip near the
+20% limit can go either way.
+
+**Side view fallback.** On that clip the longest clean run was the runner
+standing before the start. The fallback now prefers runs in which the near knee
+moves at least 30°.

@@ -9,7 +9,7 @@ reproduces the sealed test's committed numbers for a spent MoVi subject.
   1  probe                 overstride.preprocess.probe
   3  decode                phase15_movi.decode_range  (or any frame list)
   3b resize                overstride.preprocess.resize_short_side   [A1]
-  4  detect 2D             video_kinematics.detect_coco17(crop=True)
+  4  detect 2D             video_kinematics.detect_coco17(crop=False)
   6  reorder + confidence  coco17_to_h36m17 -> scores_to_train_scale
   7  lift                  phase15b_conventions.lift_2d  (edge pad, overlap)
   8  angles                phase15d_segments.segment_angles with EST_UP
@@ -50,6 +50,7 @@ def _pipeline():
                                   scores_to_train_scale)
     return lift_2d, coco17_to_h36m17, detect_coco17, scores_to_train_scale
 
+from overstride.legs import leg_errors  # noqa: E402
 from overstride.nearside import (MIRRORING_NOTICE,  # noqa: E402
                                   TravelSuggestion, normalize_side,
                                   reconcile, suggest_from_travel)
@@ -103,6 +104,16 @@ class AnalysisResult:
     angles: dict = field(default_factory=dict)
     est3d: np.ndarray | None = None
     detect_meta: dict = field(default_factory=dict)
+    legs_ok: np.ndarray | None = None    # (T,) bool, False: a leg is misread
+    # every frame's angles, misread legs included. The error budget was
+    # measured this way, so the regression test reads THESE; the report does not
+    angles_raw: dict = field(default_factory=dict)
+
+    @property
+    def usable(self) -> np.ndarray:
+        """Frames the report may show: a runner found, both legs believable."""
+        ok = np.asarray(self.detected, bool)
+        return ok if self.legs_ok is None else ok & self.legs_ok
 
     def series(self, side: str, quantity: str) -> np.ndarray:
         return self.angles[side][quantity]
@@ -154,7 +165,8 @@ class AnalysisResult:
 
 
 def analyze_frames(frames, fps: float, lifter, near_side: str,
-                   detector=None, resize: bool = True) -> AnalysisResult:
+                   detector=None, resize: bool = True,
+                   crop: bool = False) -> AnalysisResult:
     """Stages 3b-8 on an in-memory frame list.
 
     `near_side` is REQUIRED -- "left" or "right", the side of the runner the
@@ -164,6 +176,12 @@ def analyze_frames(frames, fps: float, lifter, near_side: str,
     `lifter` is the MotionAGFormer checkpoint; `detector` is the Keypoint R-CNN
     (None lets `detect_coco17` build it). The two models are separate and are
     passed separately, deliberately.
+
+    `crop=True` is the crop-tracked detector the sealed test ran. torchvision
+    enlarges the crop back to the working resolution, so a runner who fills the
+    frame reaches the network oversized and loses their legs. The demo searches
+    the whole frame (results/phase16a_fullframe.json); `crop=True` stays so the
+    sealed numbers can still be reproduced.
     """
     (lift_2d, coco17_to_h36m17, detect_coco17,
      scores_to_train_scale) = _pipeline()
@@ -180,9 +198,14 @@ def analyze_frames(frames, fps: float, lifter, near_side: str,
     resized_from = (w0, h0) if (w, h) != (w0, h0) else None
 
     # --- 4. detect, 6. reorder + confidence ------------------------------
-    coco, meta = detect_coco17(frames, crop=True, model=detector)
+    coco, meta = detect_coco17(frames, crop=crop, model=detector)
     kp = coco17_to_h36m17(coco)
     detected = np.abs(kp[:, :, :2]).sum(axis=(1, 2)) > 0
+    # a frame that boxed the runner twice may have kept the wrong box
+    detected[list(meta.get("duplicate_frames", ()))] = False
+    wrong_joint, wrong_side = leg_errors(kp, detected, float(fps))
+    legs_ok = ~(wrong_joint | wrong_side)
+    usable = detected & legs_ok
     prepared = np.nan_to_num(scores_to_train_scale(kp))
 
     # --- 7. lift ----------------------------------------------------------
@@ -198,10 +221,12 @@ def analyze_frames(frames, fps: float, lifter, near_side: str,
     travel = reconcile(near, suggest_from_travel(kp))
 
     # --- 8. angles --------------------------------------------------------
-    angles = {}
+    angles, raw = {}, {}
     for side in SIDES:
         a = segment_angles(est, side, EST_UP)
-        angles[side] = {q: a[q] for q in REPORTED}
+        # excluded frames carry no angle, so they cannot set a peak or a trace
+        angles[side] = {q: np.where(usable, a[q], np.nan) for q in REPORTED}
+        raw[side] = {q: a[q] for q in REPORTED}
 
     return AnalysisResult(
         fps=float(fps), n_frames=len(frames), width=w, height=h,
@@ -209,7 +234,8 @@ def analyze_frames(frames, fps: float, lifter, near_side: str,
         near_side=near, far_side=travel["far_side"],
         near_limb_from_depth=near_depth, kp2d=kp, travel=travel,
         warnings=list(travel["warnings"]) + [MIRRORING_NOTICE],
-        detected=detected, angles=angles, est3d=est, detect_meta=meta)
+        detected=detected, angles=angles, est3d=est, detect_meta=meta,
+        legs_ok=legs_ok, angles_raw=raw)
 
 
 def analyze_clip(path, lifter, near_side: str, start: int = 0,

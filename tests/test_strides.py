@@ -424,3 +424,23 @@ def test_display_leaves_thigh_and_trunk_alone():
     assert np.array_equal(display(x, "thigh"), x)
     assert np.array_equal(display(x, "trunk"), x)
     assert np.array_equal(display(x, CYCLE_SIGNAL), -x)
+
+
+def test_a_bent_knee_puts_the_ankle_behind_the_knee():
+    """Geometry, not an angle: a synthetic runner whose knee bent forwards
+    would satisfy any test that only read the angle back."""
+    pytest.importorskip("cv2")
+    from overstride.analyze import EST_UP
+    from phase15d_segments import H36M, sagittal_basis, segment_angles
+    from synthetic_clip import skeleton
+    kp = skeleton(90)
+    fwd, _up = sagittal_basis(kp, EST_UP)
+    for s in ("l", "r"):
+        flexion = display(segment_angles(kp, s, EST_UP)["knee_from_segments"],
+                          CYCLE_SIGNAL)
+        bent = np.abs(flexion) > 60.0
+        assert bent.any()
+        ahead = ((kp[:, H36M[f"{s}_ankle"]] - kp[:, H36M[f"{s}_knee"]])
+                 * fwd).sum(axis=1)
+        assert (ahead[bent] < 0).all(), "the knee bends backwards"
+        assert (flexion[bent] > 0).all()
