@@ -70,7 +70,7 @@ Each line of evidence below was designed to find headroom if any existed.
 | **Positive control**: inject a known asymmetry and sweep its magnitude | The design resolves **0.25°** at AUC 0.681. It is not underpowered. The 0.610 corresponds to about **0.17° RMS** |
 | **A second gait mode**: the same task on walking, paired dual-mode subjects | **0.547** [0.465, 0.627], below the bar. The ceiling does not carry over to gait in general |
 
-If the ceiling were an artefact of the sagittal waveform representation, a
+If the ceiling were an artifact of the sagittal waveform representation, a
 clinical scalar set built from different planes and different physics would not
 reproduce it to three decimal places.
 
@@ -121,15 +121,17 @@ at 18.1°, which validates the setup.
 > same lifter a perfect 2D input, which is the reference 3D projected through
 > the same camera, gives **6.51°**. Roughly a third of the error is therefore
 > the 2D detector, and two thirds is present without it. **That split does not
-> generalise.** The detector's share is 4.35° on one subject and 1.85° on the
+> generalize.** The detector's share is 4.35° on one subject and 1.85° on the
 > other. The hip error is a one-signed offset on both subjects, but it is −7.2°
 > on one and −3.3° on the other, so it is **not** a single fixed convention
 > offset either.
 >
 > This test does **not** show two things. **It is not a test on phone
 > footage.** MoVi's hand-held iPhone clips ship no calibration, and their
-> synchronisation cannot be verified from the dataset's own flags. They are
-> reported as traces with no error figure, and §7.5 stays open. Also, the
+> synchronization cannot be verified from the dataset's own flags. They are
+> reported as traces with no error figure. Phase 16B later scored them under a
+> different, separately pre-registered rule (see "How accurate it is on iPhone
+> footage" below). Also, the
 > **viewpoint curve below did not replicate** on the one frontal clip I
 > measured. See `results/phase15.md`.
 >
@@ -191,7 +193,7 @@ at 18.1°, which validates the setup.
 > every CI contains the figure it is compared against. These are different
 > people, so no paired test is possible. The supported reading is
 > **indistinguishable, not better.** The test does rule out what it was built to
-> catch: that the MoVi loss was an artefact of four over-inspected subjects.
+> catch: that the MoVi loss was an artifact of four over-inspected subjects.
 >
 > **The quantity that failed the tune-set gate is the one that transfers.** Phase
 > 15D's G1 rejected gravity-referenced thigh inclination on AthleticsPose, at
@@ -314,10 +316,10 @@ held-out test. Three of the four errors did not measurably change. The far knee
 got worse, by **0.65° [0.11, 1.37]**. The table shows the new figures, and the
 sealed results above are unchanged.
 
-**Neither column is the error on phone footage.** No phone clip in this project
-has motion capture behind it, so that error is unmeasured. The report says so
-unless the user declares that the clip came from a calibrated lab camera of the
-measured type. Running in low light is also unmeasured.
+**Neither column is the error on phone footage.** That was measured separately,
+in the next section, and the report states it beside these figures. The note is
+dropped only if the user declares that the clip came from a calibrated lab
+camera of the measured type. Running in low light is unmeasured.
 
 **The report contains no hip angle.** The hip figure depends on where the lifter
 places its thorax, and that point is not the same in the two datasets. Trunk
@@ -407,7 +409,7 @@ I have since changed the check. Boxes that overlap by at least half of the
 smaller box now count as one person, and those frames are excluded with a
 warning. I set that cutoff on this clip, and I have not tested it on a clip with
 two real people. The full clip was still refused, because of that one frame.
-When I analysed only the part after that frame, the leg check refused it too,
+When I analyzed only the part after that frame, the leg check refused it too,
 because 48% of the frames were unusable.
 
 **The same clip passes with whole-frame search.** The detector finds one person
@@ -417,6 +419,47 @@ and 7.9% of those are excluded. At least one short left/right swap still gets
 through and shows as a spike in the thigh trace. Whole-frame search was chosen
 partly on this clip, so this shows that the demo runs on phone footage, not how
 accurate it is there.
+
+## How accurate it is on iPhone footage
+
+**On indoor iPhone footage, the tool is as accurate as it is on a lab camera.**
+MoVi filmed its participants with a hand-held iPhone 7 while motion capture ran.
+I scored ten people on the same jogs from both cameras
+(`results/phase16b_phone.json`):
+
+| quantity | leg | iPhone (n=10) | lab camera, same jogs | phone minus lab |
+|---|---|---|---|---|
+| knee flexion | near | **8.37°** [7.47, 9.25] | 9.20° [7.70, 10.69] | −0.83° [−1.90, +0.08] |
+| knee flexion | far | **8.85°** [7.27, 10.22] | 9.54° [8.07, 10.73] | −0.69° [−1.21, −0.12] |
+| thigh inclination | near | **5.28°** [4.82, 5.69] | 5.51° [4.96, 6.05] | −0.23° [−0.75, +0.25] |
+| thigh inclination | far | **6.30°** [5.63, 6.95] | 6.84° [5.44, 8.08] | −0.54° [−1.72, +0.58] |
+
+**The supported reading is "no worse", not "better".** One of the four
+differences excludes zero, and it is small enough for a small timing error to
+matter. The error comes from the method, not from the phone.
+
+**The phone's clock had to be recovered first.** MoVi does not say how the phone
+lines up with the motion capture, and phase 15 refused to score it for that
+reason. I matched the phone to the lab camera by how much the picture changes
+from frame to frame, with the jogging itself left out, so the timing never uses
+the quantity being scored. On two lab cameras that are truly synchronized, the
+method was off by 0.32 of a frame. On the ten phone clips, the best match scored
+0.71 to 0.85 and the next best 0.09 to 0.21. The rules were committed before the
+clips were downloaded.
+
+**This is not a held-out test.** The ten people had already been used in phase
+15, and only their phone clips were new. It covers one phone model, indoors, at
+30 fps, at jogging speed.
+
+**My own outdoor clips are harder than MoVi's.** They have no motion capture, so
+no error can be given, only how many frames the tool can read. Across 17 running
+stretches from 9 iPhone clips, it found the runner in 99.7% of frames, but it
+misread the legs often. At about 30 fps, 62% of frames were unusable. On the two
+60 fps clips it was 15%, against 8.5% on MoVi's phone clips. Only one stretch,
+`IMG_8730`, passes every check. The indoor error figures should not be read as
+the error on these clips (`results/phase16b_own_clips.json`).
+
+See `results/phase16b.md`.
 
 ## Phases and gates
 
@@ -442,6 +485,7 @@ accurate it is there.
 | 14 | Per-segment measurement confidence | ρ ≥ 0.30, slope in [0.8, 1.2] | Mixed. 2 of 4 segments rank their error, 1 of 4 is calibrated |
 | 15 | Held-out validation on BML MoVi | no pass/fail gate | Reported. 9.61° near / 10.60° far (n=2), sealed 8.08° near (n=5) |
 | 16 | Demo: 16A offline, 16C streaming | ≥ 20 fps end to end | Not met. 16A built offline, 16C deferred |
+| 16B | Accuracy on iPhone footage (MoVi CP1) | no pass/fail gate | Reported. Knee 8.37° near / 8.85° far, thigh 5.28° / 6.30° (n=10, spent people), no worse than the lab camera |
 
 **Phase 1's kill criterion fired, and I continued the project deliberately** onto
 the within-subject task. That task met an equivalent pre-registered bar against
@@ -516,8 +560,9 @@ the bundled MATLAB pipeline. See `CLAUDE.md` for the full conventions.
   decoding and detection error are excluded.
 - **Not that a different model would fix it.** Phases 5B to 5D were built to test
   that specific claim, and it does not hold.
-- **Not that the demo's angles are accurate on phone footage.** That error has
-  not been measured.
+- **Not that the demo's angles are accurate on any phone clip.** The error was
+  measured on an iPhone 7, indoors, at 30 fps. Outdoors, at night or at 60 fps
+  it has not been measured.
 - **Nothing here forecasts future injury.** Every label describes injury status
   at the time of testing. This work covers detection and classification only.
 

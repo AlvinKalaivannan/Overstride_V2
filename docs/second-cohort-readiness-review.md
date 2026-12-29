@@ -120,7 +120,7 @@ R1 has to satisfy.
 
 **The de-identification trap.** Standard de-identification strips dates.
 `year` is a date-derived field and it sits in the provenance control — the
-control that exists because collection wave produced the 0.775 artefact in phase
+control that exists because collection wave produced the 0.775 artifact in phase
 1. So a cohort de-identified by the usual defaults arrives **unable to support the
 control that matters most**, and nothing surfaces the problem until ingestion.
 Asking up front for a coarsened but non-constant wave indicator is cheap; asking

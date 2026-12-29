@@ -63,7 +63,7 @@ import numpy as np
 # A plausible stride cycle (same leg to same leg) at jogging and running pace.
 # Deliberately wide: a plausibility bound, not a fitted window. Measured mean
 # stride duration on the spent subjects falls inside it with margin at both
-# ends, and it excludes a detector artefact at 3 Hz or a standing pause.
+# ends, and it excludes a detector artifact at 3 Hz or a standing pause.
 STRIDE_S_MIN, STRIDE_S_MAX = 0.40, 1.40
 
 # Fewer than this and a stride average is averaging almost nothing.

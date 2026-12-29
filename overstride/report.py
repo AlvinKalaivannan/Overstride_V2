@@ -41,7 +41,8 @@ if str(REPO / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO / "scripts"))
 
 from overstride.budget import (NOT_MEASURED, ROW_B_CAVEATS,  # noqa: E402
-                               ROW_LABELS, UNMEASURED, Budget, load_budget)
+                               ROW_LABELS, UNMEASURED, Budget, load_budget,
+                               phone_error)
 from overstride import poses  # noqa: E402
 from overstride.strides import (STRIDE_COUNT_BAR,  # noqa: E402
                                 STRIDE_COUNT_CLIPS,
@@ -629,8 +630,17 @@ def _footer(clip: str, fps: float, n_frames: int, width: int, height: int,
 # Shown under the headline readout whenever the clip is not from the camera
 # type the error was measured on. A file cannot prove which camera made it,
 # so this is the DEFAULT; only an explicit `--measured-camera` removes it.
-CAMERA_NOTE = ("Error figures were measured on lab-camera footage. On phone "
-               "video the true error has not been measured.")
+def _camera_note() -> str:
+    e = phone_error()
+    knee, thigh = (f"{e[(q, 'near')]:.1f}° near and {e[(q, 'far')]:.1f}° far"
+                   for q in ("knee_from_segments", "thigh"))
+    return (f"The error figures above were measured on lab-camera footage. On "
+            f"an iPhone filming {e['n']} people indoors at 30 fps, the error "
+            f"was {knee} for the knee, and {thigh} for the thigh. Outdoors, at "
+            f"night or at 60 fps it has not been measured.")
+
+
+CAMERA_NOTE = _camera_note()
 
 
 def render(result, strides=None, checks=None, budget: Budget | None = None,

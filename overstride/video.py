@@ -3,7 +3,7 @@
 Only a clip that passed the checks reaches this module. Excluded frames are
 shown without a skeleton and without an angle, and say so. Every figure drawn
 is from `AnalysisResult.angles`; the error beside it is the sealed-test figure
-from the budget, which was not measured on phone video, and the caption says so.
+from the budget, measured on a lab camera, and the caption says so.
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def annotate(frame, i: int, result, kp, budget, measured_camera=False,
          2 * m, y, 0.7)
     y += row
     text("Error measured on lab video." if measured_camera else
-         "Error on phone video: UNMEASURED", 2 * m, y, 0.7)
+         "Phone error: measured indoors only", 2 * m, y, 0.7)
 
     # the knee trace so far, on a strip BELOW the picture so it hides no foot
     strip = _strip_height(h, w)

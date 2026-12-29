@@ -114,7 +114,7 @@ def main(argv=None) -> int:
                          "REQUIRED: the pipeline cannot infer it (9 of 11)")
     ap.add_argument("--out", type=Path, default=Path("report.html"))
     ap.add_argument("--window", type=int, nargs=2, metavar=("START", "END"),
-                    help="frame range to analyse; default is the middle 8 s")
+                    help="frame range to analyze; default is the middle 8 s")
     ap.add_argument("--video", type=Path, metavar="OUT.mp4",
                     help="also write the clip with the skeleton and the "
                          "angles drawn on every frame")
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
         print("No numbers are emitted. Nothing was processed.")
         return 2
 
-    print(f"  analysing frames {lo}-{hi} ({(hi - lo) / info.fps:.1f} s)")
+    print(f"  analyzing frames {lo}-{hi} ({(hi - lo) / info.fps:.1f} s)")
     frames, fps, stamps = decode(args.clip, lo, hi)
     if not frames:
         raise SystemExit("decoded no frames")
