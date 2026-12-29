@@ -124,6 +124,11 @@ def main(argv=None) -> int:
                     help="open the finished report, and the video if one was "
                          "written, in their default programs. "
                          "It is a local file; nothing is uploaded")
+    ap.add_argument("--threads", type=int, metavar="N",
+                    help="CPU threads for the models; default is PyTorch's "
+                         "choice. On a chip that mixes fast and slow cores, "
+                         "fewer can be faster: 14 beat 16 by about 17%% on "
+                         "the 16-core laptop this was built on")
     ap.add_argument("--stride-average", action="store_true",
                     help=f"opt in to stride averaging. M3's count bar "
                          f"({STRIDE_COUNT_BAR}) came out "
@@ -146,6 +151,11 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if not args.slow > 0:
         ap.error("--slow must be greater than 0")
+    if args.threads is not None:
+        if args.threads < 1:
+            ap.error("--threads must be at least 1")
+        import torch
+        torch.set_num_threads(args.threads)
     if args.video and args.video.resolve() == args.clip.resolve():
         ap.error("--video would overwrite the clip")
 

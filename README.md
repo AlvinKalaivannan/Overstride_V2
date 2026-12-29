@@ -488,6 +488,10 @@ cp .env.example .env          # set DATA_ROOT to the Ferber archive
 .venv/Scripts/python.exe -m pytest tests/ -q
 ```
 
+`--threads N` limits the CPU threads. On my 16-core laptop, which mixes fast and
+slow cores, `--threads 14` ran the detector about 17% faster than the default and
+gave the same keypoints. The best value depends on the computer.
+
 A side-on clip of a single runner goes in, and sagittal joint-angle traces come
 out. `--near-side` is required, and it names the side of the runner that faced
 the camera. The demo runs entirely on the local machine, and `--open` shows the

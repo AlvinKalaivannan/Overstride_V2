@@ -147,3 +147,19 @@ def test_a_window_outside_the_clip_is_an_error():
             choose_window(_info(), bad)
     assert choose_window(_info(), [0, 400]) == (0, 400)
     assert choose_window(_info(n=300)) == (0, 300)
+
+
+def test_threads_sets_the_thread_count_and_rejects_zero(tmp_path):
+    import overstride_analyze as cli
+    import torch
+    before = torch.get_num_threads()
+    clip = str(tmp_path / "missing.mov")
+    try:
+        with pytest.raises(SystemExit, match="no such clip"):
+            cli.main([clip, "--near-side", "left", "--threads", "3"])
+        assert torch.get_num_threads() == 3
+        with pytest.raises(SystemExit):
+            cli.main([clip, "--near-side", "left", "--threads", "0"])
+        assert torch.get_num_threads() == 3
+    finally:
+        torch.set_num_threads(before)
