@@ -16,7 +16,8 @@ that wiring before, which is how a joint-ordering bug survived inside it.
 import numpy as np
 import pytest
 
-from video_kinematics import CROP_PAD, crop_window, detect_coco17
+from video_kinematics import (CROP_PAD, containment, count_distinct,
+                              crop_window, detect_coco17)
 
 # a tall, thin bright shape standing in for a runner, at a known position
 BOX = (280, 150, 320, 350)       # x0, y0, x1, y1 in the full frame
@@ -167,3 +168,60 @@ def test_smoothing_is_off_by_default_and_opt_in():
     changed = smooth(kp, 100.0, 6.0)
     assert not np.array_equal(changed, kp), "an explicit cutoff must still filter"
     assert np.array_equal(changed[:, :, 2], kp[:, :, 2]), "scores are not a track"
+
+
+# ------------------------------------------- one runner, boxed twice ------
+
+# frame -> the boxes scoring over PERSON_SCORE on the first phone clip
+REAL_DUPLICATES = {
+    208: ([543, 232, 639, 442], [594, 224, 626, 258]),      # hood
+    216: ([543, 192, 647, 440], [600, 223, 633, 271]),      # hood
+    281: ([562, 251, 654, 414], [545, 190, 681, 421]),      # loose body box
+    293: ([573, 244, 638, 411], [553, 191, 653, 417]),
+    323: ([555, 296, 607, 400], [551, 215, 614, 399]),      # legs only
+    368: ([542, 234, 585, 397], [542, 234, 566, 279]),
+}
+
+
+@pytest.mark.parametrize("frame", sorted(REAL_DUPLICATES))
+def test_a_runner_boxed_twice_counts_once(frame):
+    assert count_distinct(REAL_DUPLICATES[frame]) == 1
+
+
+def test_the_background_box_that_outscored_the_runner_still_counts():
+    assert count_distinct([[490, 144, 569, 310], [422, 215, 544, 464]]) == 2
+
+
+def test_two_people_side_by_side_count_as_two():
+    a, b = [100, 100, 180, 400], [150, 100, 230, 400]       # 38% overlap
+    assert count_distinct([a, b]) == 2
+    assert containment(a, [300, 100, 380, 400]) == 0.0
+    # both gaps negative: their product is positive, and must not count
+    assert containment([0, 0, 10, 10], [20, 20, 30, 30]) == 0.0
+
+
+class _ExtraBox(_PixelStub):
+    """The pixel stub, plus a second confident box offset from the first."""
+
+    def __init__(self, offset):
+        super().__init__()
+        self.offset = offset
+
+    def __call__(self, batch):
+        import torch
+        out = super().__call__(batch)[0]
+        box = out["boxes"][0]
+        extra = box + torch.tensor(self.offset, dtype=torch.float32)
+        return [{"scores": torch.tensor([0.99, 0.95]),
+                 "keypoints": out["keypoints"].repeat(2, 1, 1),
+                 "keypoints_scores": out["keypoints_scores"].repeat(2, 1),
+                 "boxes": torch.stack([box, extra])}]
+
+
+def test_the_detector_reports_duplicates_and_people_separately():
+    frames = [painted_frame() for _ in range(3)]
+    _, m = detect_coco17(frames, model=_ExtraBox([5, 5, -5, -150]))
+    assert (m["frames_multi_person"], m["duplicate_frames"]) == (0, [0, 1, 2])
+    _, m = detect_coco17(frames, model=_ExtraBox([35, 0, 35, 0]))
+    assert (m["frames_multi_person"], m["duplicate_frames"]) == (3, [])
+    assert m["frames_crowded"] == 3

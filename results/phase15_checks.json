@@ -8,60 +8,16 @@
     {
       "file": "F_v3d_Subject_1.mat",
       "subject_id": "Subject_1",
-      "n_markers": 87,
-      "n_frames_mocap": 13763,
       "check6_subject_identity": {
         "mat_field": "Subject_1",
         "filename": "Subject_1",
         "video_stem_would_be": "F_PG1_Subject_1_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "kicking",
-        "dancing_rm",
-        "pointing",
-        "hand_clapping",
-        "jumping_jack",
-        "stretching",
-        "crossarms",
-        "running_in_spot",
-        "crawling",
-        "walking",
-        "hand_waving",
-        "checking_watch",
-        "sideways",
-        "vertical_jumping",
-        "sitting_down",
-        "taking_photo",
-        "cross_legged_sitting",
-        "throw/catch",
-        "jogging",
-        "scratching_head",
-        "phone_talking"
-      ],
-      "jogging_index_0based": 18,
-      "excluded_running_in_spot_index_0based": [
-        7
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          2884,
-          3089
-        ],
-        "mocap_120hz": [
-          11533,
-          12353
-        ],
-        "n_video": 206,
-        "n_mocap": 821,
-        "seconds_at_30fps": 6.87
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.998076368360975,
-        "max_abs_dev_from_4": 0.011194029850746468,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -95,21 +51,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 821,
       "gap_sentinel": {
-        "n_frames": 821,
-        "n_frames_with_a_gap_in_any_mapped_marker": 174,
-        "fraction_if_excluded_globally": 0.2119,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 789,
-            "n_excluded": 32,
-            "fraction_excluded": 0.039
+            "n_usable": 789
           },
           "r": {
-            "n_usable": 784,
-            "n_excluded": 37,
-            "fraction_excluded": 0.0451
+            "n_usable": 784
           }
         },
         "joints_each_angle_reads": [
@@ -121,19 +69,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {
-          "LEJC": 121,
-          "LKJC": 20,
-          "LWJC": 27,
-          "REJC": 69,
-          "RFWT": 12,
-          "RKJC": 25
-        },
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 103.9,
-        "right": 109.7,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -158,34 +96,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -73.53,
-          "max": -8.68,
-          "median": -28.59
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.7197,
-          "travel_azimuth_deg": 75.7,
-          "travel_azimuth_iqr_deg": [
-            62.1,
-            83.7
-          ],
-          "n_frames_scored": 809,
-          "distance_to_subject_m": 4.6
+          "n_frames_scored": 809
         },
         "PG2": {
-          "view_ratio": 0.4677,
-          "travel_azimuth_deg": 11.0,
-          "travel_azimuth_iqr_deg": [
-            5.8,
-            22.9
-          ],
-          "n_frames_scored": 809,
-          "distance_to_subject_m": 4.3
+          "n_frames_scored": 809
         }
       },
       "left_limb_nearer_camera": {
@@ -196,60 +115,16 @@
     {
       "file": "F_v3d_Subject_10.mat",
       "subject_id": "Subject_10",
-      "n_markers": 87,
-      "n_frames_mocap": 18573,
       "check6_subject_identity": {
         "mat_field": "Subject_10",
         "filename": "Subject_10",
         "video_stem_would_be": "F_PG1_Subject_10_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "jumping_jack",
-        "checking_watch",
-        "walking",
-        "crawling",
-        "hand_clapping",
-        "hand_waving",
-        "crossarms",
-        "vertical_jumping",
-        "stretching",
-        "taking_photo",
-        "sitting_down",
-        "cross_legged_sitting",
-        "kicking",
-        "pointing",
-        "yoga_rm",
-        "scratching_head",
-        "jogging",
-        "sideways",
-        "throw/catch",
-        "running_in_spot",
-        "phone_talking"
-      ],
-      "jogging_index_0based": 16,
-      "excluded_running_in_spot_index_0based": [
-        19
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          3261,
-          3503
-        ],
-        "mocap_120hz": [
-          13041,
-          14009
-        ],
-        "n_video": 243,
-        "n_mocap": 969,
-        "seconds_at_30fps": 8.1
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.9987270836857975,
-        "max_abs_dev_from_4": 0.018987341772152,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -283,21 +158,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 969,
       "gap_sentinel": {
-        "n_frames": 969,
-        "n_frames_with_a_gap_in_any_mapped_marker": 0,
-        "fraction_if_excluded_globally": 0.0,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 969,
-            "n_excluded": 0,
-            "fraction_excluded": 0.0
+            "n_usable": 969
           },
           "r": {
-            "n_usable": 969,
-            "n_excluded": 0,
-            "fraction_excluded": 0.0
+            "n_usable": 969
           }
         },
         "joints_each_angle_reads": [
@@ -309,12 +176,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {},
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 90.4,
-        "right": 92.2,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -339,34 +203,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -116.26,
-          "max": 3.23,
-          "median": -32.95
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.7052,
-          "travel_azimuth_deg": 75.0,
-          "travel_azimuth_iqr_deg": [
-            65.5,
-            81.9
-          ],
-          "n_frames_scored": 969,
-          "distance_to_subject_m": 4.4
+          "n_frames_scored": 969
         },
         "PG2": {
-          "view_ratio": 0.4651,
-          "travel_azimuth_deg": 10.5,
-          "travel_azimuth_iqr_deg": [
-            4.0,
-            20.8
-          ],
-          "n_frames_scored": 969,
-          "distance_to_subject_m": 3.9
+          "n_frames_scored": 969
         }
       },
       "left_limb_nearer_camera": {
@@ -377,60 +222,16 @@
     {
       "file": "F_v3d_Subject_11.mat",
       "subject_id": "Subject_11",
-      "n_markers": 87,
-      "n_frames_mocap": 22159,
       "check6_subject_identity": {
         "mat_field": "Subject_11",
         "filename": "Subject_11",
         "video_stem_would_be": "F_PG1_Subject_11_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "kicking",
-        "taking_photo",
-        "stretching",
-        "phone_talking",
-        "throw/catch",
-        "crossarms",
-        "pointing",
-        "running_in_spot",
-        "sitting_down",
-        "jumping_jack",
-        "hopping_rm",
-        "hand_waving",
-        "cross_legged_sitting",
-        "scratching_head",
-        "checking_watch",
-        "jogging",
-        "vertical_jumping",
-        "hand_clapping",
-        "walking",
-        "sideways",
-        "crawling"
-      ],
-      "jogging_index_0based": 15,
-      "excluded_running_in_spot_index_0based": [
-        7
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          3244,
-          3684
-        ],
-        "mocap_120hz": [
-          12973,
-          14733
-        ],
-        "n_video": 441,
-        "n_mocap": 1761,
-        "seconds_at_30fps": 14.7
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.9985933785794723,
-        "max_abs_dev_from_4": 0.024793388429752206,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -464,21 +265,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 1761,
       "gap_sentinel": {
-        "n_frames": 1761,
-        "n_frames_with_a_gap_in_any_mapped_marker": 768,
-        "fraction_if_excluded_globally": 0.4361,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 1022,
-            "n_excluded": 739,
-            "fraction_excluded": 0.4196
+            "n_usable": 1022
           },
           "r": {
-            "n_usable": 1022,
-            "n_excluded": 739,
-            "fraction_excluded": 0.4196
+            "n_usable": 1022
           }
         },
         "joints_each_angle_reads": [
@@ -490,19 +283,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {
-          "CLAV": 244,
-          "LFWT": 346,
-          "LKJC": 21,
-          "LWJC": 82,
-          "RFWT": 208,
-          "THORAX": 244
-        },
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 97.0,
-        "right": 98.0,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -527,34 +310,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -74.33,
-          "max": -7.33,
-          "median": -22.71
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.6664,
-          "travel_azimuth_deg": 76.9,
-          "travel_azimuth_iqr_deg": [
-            57.5,
-            85.4
-          ],
-          "n_frames_scored": 1253,
-          "distance_to_subject_m": 4.6
+          "n_frames_scored": 1253
         },
         "PG2": {
-          "view_ratio": 0.5113,
-          "travel_azimuth_deg": 15.4,
-          "travel_azimuth_iqr_deg": [
-            4.5,
-            35.9
-          ],
-          "n_frames_scored": 1253,
-          "distance_to_subject_m": 4.3
+          "n_frames_scored": 1253
         }
       },
       "left_limb_nearer_camera": {
@@ -565,60 +329,16 @@
     {
       "file": "F_v3d_Subject_12.mat",
       "subject_id": "Subject_12",
-      "n_markers": 87,
-      "n_frames_mocap": 20992,
       "check6_subject_identity": {
         "mat_field": "Subject_12",
         "filename": "Subject_12",
         "video_stem_would_be": "F_PG1_Subject_12_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "sideways",
-        "cross_legged_sitting",
-        "sitting_down",
-        "hand_clapping",
-        "phone_talking",
-        "yoga_rm",
-        "crawling",
-        "taking_photo",
-        "stretching",
-        "jogging",
-        "walking",
-        "checking_watch",
-        "scratching_head",
-        "hand_waving",
-        "throw/catch",
-        "crossarms",
-        "pointing",
-        "kicking",
-        "vertical_jumping",
-        "jumping_jack",
-        "running_in_spot"
-      ],
-      "jogging_index_0based": 9,
-      "excluded_running_in_spot_index_0based": [
-        20
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          2777,
-          3208
-        ],
-        "mocap_120hz": [
-          11105,
-          12829
-        ],
-        "n_video": 432,
-        "n_mocap": 1725,
-        "seconds_at_30fps": 14.4
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.9991177566675065,
-        "max_abs_dev_from_4": 0.040000000000000036,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -652,21 +372,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 1725,
       "gap_sentinel": {
-        "n_frames": 1725,
-        "n_frames_with_a_gap_in_any_mapped_marker": 65,
-        "fraction_if_excluded_globally": 0.0377,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 1688,
-            "n_excluded": 37,
-            "fraction_excluded": 0.0214
+            "n_usable": 1688
           },
           "r": {
-            "n_usable": 1690,
-            "n_excluded": 35,
-            "fraction_excluded": 0.0203
+            "n_usable": 1690
           }
         },
         "joints_each_angle_reads": [
@@ -678,18 +390,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {
-          "LFWT": 16,
-          "LKJC": 20,
-          "RFWT": 17,
-          "RKJC": 12,
-          "RWJC": 28
-        },
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 99.1,
-        "right": 99.4,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -714,34 +417,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -74.07,
-          "max": -6.15,
-          "median": -30.67
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.6806,
-          "travel_azimuth_deg": 76.3,
-          "travel_azimuth_iqr_deg": [
-            62.4,
-            84.3
-          ],
-          "n_frames_scored": 1692,
-          "distance_to_subject_m": 4.5
+          "n_frames_scored": 1692
         },
         "PG2": {
-          "view_ratio": 0.4628,
-          "travel_azimuth_deg": 14.7,
-          "travel_azimuth_iqr_deg": [
-            6.3,
-            27.4
-          ],
-          "n_frames_scored": 1692,
-          "distance_to_subject_m": 3.9
+          "n_frames_scored": 1692
         }
       },
       "left_limb_nearer_camera": {
@@ -752,60 +436,16 @@
     {
       "file": "F_v3d_Subject_13.mat",
       "subject_id": "Subject_13",
-      "n_markers": 87,
-      "n_frames_mocap": 20502,
       "check6_subject_identity": {
         "mat_field": "Subject_13",
         "filename": "Subject_13",
         "video_stem_would_be": "F_PG1_Subject_13_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "running_in_spot",
-        "crawling",
-        "jogging",
-        "jumping_jack",
-        "sideways",
-        "scratching_head",
-        "throw/catch",
-        "hand_clapping",
-        "walking",
-        "checking_watch",
-        "sitting_down",
-        "cross_legged_sitting",
-        "hand_waving",
-        "crossarms",
-        "stretching",
-        "kicking",
-        "phone_talking",
-        "random_motion_rm",
-        "taking_photo",
-        "pointing",
-        "vertical_jumping"
-      ],
-      "jogging_index_0based": 2,
-      "excluded_running_in_spot_index_0based": [
-        0
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          699,
-          973
-        ],
-        "mocap_120hz": [
-          2793,
-          3889
-        ],
-        "n_video": 275,
-        "n_mocap": 1097,
-        "seconds_at_30fps": 9.17
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.998922071294861,
-        "max_abs_dev_from_4": 0.03125,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -839,21 +479,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 1097,
       "gap_sentinel": {
-        "n_frames": 1097,
-        "n_frames_with_a_gap_in_any_mapped_marker": 0,
-        "fraction_if_excluded_globally": 0.0,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 1097,
-            "n_excluded": 0,
-            "fraction_excluded": 0.0
+            "n_usable": 1097
           },
           "r": {
-            "n_usable": 1097,
-            "n_excluded": 0,
-            "fraction_excluded": 0.0
+            "n_usable": 1097
           }
         },
         "joints_each_angle_reads": [
@@ -865,12 +497,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {},
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 104.6,
-        "right": 93.4,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -895,34 +524,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -80.18,
-          "max": -13.85,
-          "median": -37.11
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.6686,
-          "travel_azimuth_deg": 75.2,
-          "travel_azimuth_iqr_deg": [
-            59.4,
-            83.7
-          ],
-          "n_frames_scored": 1097,
-          "distance_to_subject_m": 4.5
+          "n_frames_scored": 1097
         },
         "PG2": {
-          "view_ratio": 0.5183,
-          "travel_azimuth_deg": 7.7,
-          "travel_azimuth_iqr_deg": [
-            2.8,
-            22.9
-          ],
-          "n_frames_scored": 1097,
-          "distance_to_subject_m": 4.1
+          "n_frames_scored": 1097
         }
       },
       "left_limb_nearer_camera": {
@@ -933,60 +543,16 @@
     {
       "file": "F_v3d_Subject_14.mat",
       "subject_id": "Subject_14",
-      "n_markers": 87,
-      "n_frames_mocap": 16585,
       "check6_subject_identity": {
         "mat_field": "Subject_14",
         "filename": "Subject_14",
         "video_stem_would_be": "F_PG1_Subject_14_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "taking_photo",
-        "hand_waving",
-        "hand_clapping",
-        "stretching",
-        "jogging",
-        "checking_watch",
-        "vertical_jumping",
-        "pointing",
-        "sitting_down",
-        "walking",
-        "sideways",
-        "crawling",
-        "jumping_jack",
-        "scratching_head",
-        "running_in_spot",
-        "swinging_arms_rm",
-        "phone_talking",
-        "kicking",
-        "throw/catch",
-        "crossarms",
-        "cross_legged_sitting"
-      ],
-      "jogging_index_0based": 4,
-      "excluded_running_in_spot_index_0based": [
-        14
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          617,
-          838
-        ],
-        "mocap_120hz": [
-          2465,
-          3349
-        ],
-        "n_video": 222,
-        "n_mocap": 885,
-        "seconds_at_30fps": 7.4
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.9984071045242437,
-        "max_abs_dev_from_4": 0.020270270270270174,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -1020,21 +586,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 885,
       "gap_sentinel": {
-        "n_frames": 885,
-        "n_frames_with_a_gap_in_any_mapped_marker": 33,
-        "fraction_if_excluded_globally": 0.0373,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 863,
-            "n_excluded": 22,
-            "fraction_excluded": 0.0249
+            "n_usable": 863
           },
           "r": {
-            "n_usable": 885,
-            "n_excluded": 0,
-            "fraction_excluded": 0.0
+            "n_usable": 885
           }
         },
         "joints_each_angle_reads": [
@@ -1046,16 +604,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {
-          "LKJC": 22,
-          "LWJC": 11,
-          "REJC": 11
-        },
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 101.6,
-        "right": 97.7,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -1080,34 +631,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -80.49,
-          "max": -6.24,
-          "median": -33.46
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.6913,
-          "travel_azimuth_deg": 77.0,
-          "travel_azimuth_iqr_deg": [
-            67.9,
-            84.6
-          ],
-          "n_frames_scored": 885,
-          "distance_to_subject_m": 4.6
+          "n_frames_scored": 885
         },
         "PG2": {
-          "view_ratio": 0.4842,
-          "travel_azimuth_deg": 11.6,
-          "travel_azimuth_iqr_deg": [
-            4.5,
-            23.2
-          ],
-          "n_frames_scored": 885,
-          "distance_to_subject_m": 3.9
+          "n_frames_scored": 885
         }
       },
       "left_limb_nearer_camera": {
@@ -1118,60 +650,16 @@
     {
       "file": "F_v3d_Subject_15.mat",
       "subject_id": "Subject_15",
-      "n_markers": 87,
-      "n_frames_mocap": 17846,
       "check6_subject_identity": {
         "mat_field": "Subject_15",
         "filename": "Subject_15",
         "video_stem_would_be": "F_PG1_Subject_15_L.avi",
         "pass": true
       },
-      "motions_list": [
-        "sitting_down",
-        "sideways",
-        "kicking",
-        "squatting_rm",
-        "vertical_jumping",
-        "running_in_spot",
-        "jumping_jack",
-        "crawling",
-        "pointing",
-        "taking_photo",
-        "cross_legged_sitting",
-        "phone_talking",
-        "scratching_head",
-        "jogging",
-        "throw/catch",
-        "walking",
-        "stretching",
-        "checking_watch",
-        "crossarms",
-        "hand_clapping",
-        "hand_waving"
-      ],
-      "jogging_index_0based": 13,
-      "excluded_running_in_spot_index_0based": [
-        5
-      ],
-      "jogging_frames": {
-        "video_30fps": [
-          2885,
-          3125
-        ],
-        "mocap_120hz": [
-          11537,
-          12497
-        ],
-        "n_video": 241,
-        "n_mocap": 961,
-        "seconds_at_30fps": 8.03
-      },
       "check5_sync": {
         "mocap_hz": 120.0,
         "video_fps_declared": 30.0,
         "expected_ratio": 4.0,
-        "median_flag_ratio": 3.9987333377084937,
-        "max_abs_dev_from_4": 0.021739130434782705,
         "note": "flags30 and flags120 are the SAME movement boundaries expressed in video and mocap frames, so the dataset ships the correspondence rather than leaving it to be estimated",
         "pass": true
       },
@@ -1205,21 +693,13 @@
         "r_elbow": "REJC",
         "r_wrist": "RWJC"
       },
-      "n_frames_jogging_mocap": 961,
       "gap_sentinel": {
-        "n_frames": 961,
-        "n_frames_with_a_gap_in_any_mapped_marker": 87,
-        "fraction_if_excluded_globally": 0.0905,
         "per_side_for_hip_and_knee": {
           "l": {
-            "n_usable": 924,
-            "n_excluded": 37,
-            "fraction_excluded": 0.0385
+            "n_usable": 924
           },
           "r": {
-            "n_usable": 919,
-            "n_excluded": 42,
-            "fraction_excluded": 0.0437
+            "n_usable": 919
           }
         },
         "joints_each_angle_reads": [
@@ -1231,18 +711,9 @@
           "<side>_knee",
           "<side>_ankle"
         ],
-        "gapped_frames_per_marker": {
-          "LKJC": 13,
-          "LWJC": 63,
-          "REJC": 28,
-          "RFWT": 24,
-          "RKJC": 18
-        },
         "handling": "excluded, never interpolated"
       },
       "h36m_hip_vs_joint_centre_mm": {
-        "left": 88.0,
-        "right": 90.0,
         "phase12_measured_mm": 81.0,
         "note": "distance from H36M's mean(ASIS,PSIS) hip to the dataset's own hip joint centre -- the irreducible offset no image-based detector can mark"
       },
@@ -1267,34 +738,15 @@
         "vertical_axis_from_camera_height": 2,
         "head_above_pelvis_on_that_axis": true,
         "vertical_axis_from_posture": 2,
-        "knee_flexion_deg": {
-          "min": -95.03,
-          "max": 4.36,
-          "median": -22.07
-        },
         "note": "a mirrored axis would flip flexion sign; jogging knee flexion must be one-signed and inside the tool's own plausible band, hip (-40,60) knee (-170,20)",
         "pass": true
       },
       "viewpoint": {
         "PG1": {
-          "view_ratio": 0.702,
-          "travel_azimuth_deg": 73.5,
-          "travel_azimuth_iqr_deg": [
-            54.6,
-            83.3
-          ],
-          "n_frames_scored": 937,
-          "distance_to_subject_m": 4.4
+          "n_frames_scored": 937
         },
         "PG2": {
-          "view_ratio": 0.4795,
-          "travel_azimuth_deg": 9.9,
-          "travel_azimuth_iqr_deg": [
-            4.1,
-            30.9
-          ],
-          "n_frames_scored": 937,
-          "distance_to_subject_m": 3.7
+          "n_frames_scored": 937
         }
       },
       "left_limb_nearer_camera": {
@@ -1302,5 +754,397 @@
         "PG2": false
       }
     }
-  ]
+  ],
+  "_per_subject_detail_removed": {
+    "date": "2026-11-10",
+    "rule": "MoVi per-subject values describing the participant or the recording were removed; per-subject error of the method is kept. Aggregates are across subjects, never keyed by one, and omitted at n < 3. See scripts/redact_movi_per_subject.py.",
+    "fields": {
+      "subjects/[i]/check2_convention/knee_flexion_deg": {
+        "category": "posture",
+        "n_subjects": 7,
+        "aggregate": {
+          "max": {
+            "min": -13.85,
+            "median": -6.24,
+            "max": 4.36,
+            "n": 7
+          },
+          "median": {
+            "min": -37.11,
+            "median": -30.67,
+            "max": -22.07,
+            "n": 7
+          },
+          "min": {
+            "min": -116.26,
+            "median": -80.18,
+            "max": -73.53,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/check5_sync/max_abs_dev_from_4": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0112,
+            "median": 0.0217,
+            "max": 0.04,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/check5_sync/median_flag_ratio": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 3.9981,
+            "median": 3.9987,
+            "max": 3.9991,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/excluded_running_in_spot_index_0based": {
+        "category": "frame window / index",
+        "n_subjects": 7,
+        "aggregate": "not aggregated: frame indices / protocol"
+      },
+      "subjects/[i]/gap_sentinel/fraction_if_excluded_globally": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 0.0377,
+            "max": 0.4361,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/gapped_frames_per_marker": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "CLAV": {
+            "min": 244.0,
+            "median": 244.0,
+            "max": 244.0,
+            "n": 1
+          },
+          "LEJC": {
+            "min": 121.0,
+            "median": 121.0,
+            "max": 121.0,
+            "n": 1
+          },
+          "LFWT": {
+            "min": 16.0,
+            "median": 181.0,
+            "max": 346.0,
+            "n": 2
+          },
+          "LKJC": {
+            "min": 13.0,
+            "median": 20.0,
+            "max": 22.0,
+            "n": 5
+          },
+          "LWJC": {
+            "min": 11.0,
+            "median": 45.0,
+            "max": 82.0,
+            "n": 4
+          },
+          "REJC": {
+            "min": 11.0,
+            "median": 28.0,
+            "max": 69.0,
+            "n": 3
+          },
+          "RFWT": {
+            "min": 12.0,
+            "median": 20.5,
+            "max": 208.0,
+            "n": 4
+          },
+          "RKJC": {
+            "min": 12.0,
+            "median": 18.0,
+            "max": 25.0,
+            "n": 3
+          },
+          "RWJC": {
+            "min": 28.0,
+            "median": 28.0,
+            "max": 28.0,
+            "n": 1
+          },
+          "THORAX": {
+            "min": 244.0,
+            "median": 244.0,
+            "max": 244.0,
+            "n": 1
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/n_frames": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 821.0,
+            "median": 969.0,
+            "max": 1761.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/n_frames_with_a_gap_in_any_mapped_marker": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 65.0,
+            "max": 768.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/per_side_for_hip_and_knee/l/fraction_excluded": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 0.0249,
+            "max": 0.4196,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/per_side_for_hip_and_knee/l/n_excluded": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 32.0,
+            "max": 739.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/per_side_for_hip_and_knee/r/fraction_excluded": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 0.0203,
+            "max": 0.4196,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/gap_sentinel/per_side_for_hip_and_knee/r/n_excluded": {
+        "category": "marker gaps",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.0,
+            "median": 35.0,
+            "max": 739.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/h36m_hip_vs_joint_centre_mm/left": {
+        "category": "body geometry",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 88.0,
+            "median": 99.1,
+            "max": 104.6,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/h36m_hip_vs_joint_centre_mm/right": {
+        "category": "body geometry",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 90.0,
+            "median": 97.7,
+            "max": 109.7,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/jogging_frames": {
+        "category": "frame window / index",
+        "n_subjects": 7,
+        "aggregate": "not aggregated: frame indices / protocol"
+      },
+      "subjects/[i]/jogging_index_0based": {
+        "category": "frame window / index",
+        "n_subjects": 7,
+        "aggregate": "not aggregated: frame indices / protocol"
+      },
+      "subjects/[i]/motions_list": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": "not aggregated: frame indices / protocol"
+      },
+      "subjects/[i]/n_frames_jogging_mocap": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 821.0,
+            "median": 969.0,
+            "max": 1761.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/n_frames_mocap": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 13763.0,
+            "median": 18573.0,
+            "max": 22159.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/n_markers": {
+        "category": "recording",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 87.0,
+            "median": 87.0,
+            "max": 87.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG1/distance_to_subject_m": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 4.4,
+            "median": 4.5,
+            "max": 4.6,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG1/travel_azimuth_deg": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 73.5,
+            "median": 75.7,
+            "max": 77.0,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG1/travel_azimuth_iqr_deg": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "hi": {
+            "min": 81.9,
+            "median": 83.7,
+            "max": 85.4,
+            "n": 7
+          },
+          "lo": {
+            "min": 54.6,
+            "median": 62.1,
+            "max": 67.9,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG1/view_ratio": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.6664,
+            "median": 0.6913,
+            "max": 0.7197,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG2/distance_to_subject_m": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 3.7,
+            "median": 3.9,
+            "max": 4.3,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG2/travel_azimuth_deg": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 7.7,
+            "median": 11.0,
+            "max": 15.4,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG2/travel_azimuth_iqr_deg": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "hi": {
+            "min": 20.8,
+            "median": 23.2,
+            "max": 35.9,
+            "n": 7
+          },
+          "lo": {
+            "min": 2.8,
+            "median": 4.5,
+            "max": 6.3,
+            "n": 7
+          }
+        }
+      },
+      "subjects/[i]/viewpoint/PG2/view_ratio": {
+        "category": "view / distance",
+        "n_subjects": 7,
+        "aggregate": {
+          "value": {
+            "min": 0.4628,
+            "median": 0.4795,
+            "max": 0.5183,
+            "n": 7
+          }
+        }
+      }
+    }
+  }
 }

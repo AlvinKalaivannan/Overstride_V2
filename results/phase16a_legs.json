@@ -1,0 +1,54 @@
+{
+  "what": "How well `overstride.legs` finds wrong legs, on AthleticsPose (TUNE set).",
+  "role": "tune set; limits chosen here",
+  "limits": {
+    "BACKWARD_KNEE_DEG": -20.0,
+    "SHANK_LONG": 1.5,
+    "SHANK_SHORT": 0.5,
+    "ANKLES_TOGETHER": 0.08,
+    "LOCAL_S": 1.0
+  },
+  "frame_definitions_in_trunk_lengths": {
+    "bad": "worst ankle error > 0.35",
+    "good": "< 0.15",
+    "swap": "bad, but < 0.2 once left and right are exchanged"
+  },
+  "by_fps": {
+    "100": {
+      "clips": 310,
+      "frames": 30660,
+      "swap": 574,
+      "swap_flagged": 571,
+      "other_bad": 123,
+      "other_bad_flagged": 111,
+      "good": 29876,
+      "good_flagged": 89,
+      "true_joints_flagged": 2,
+      "subjects": 4
+    },
+    "50": {
+      "clips": 315,
+      "frames": 15561,
+      "swap": 293,
+      "swap_flagged": 292,
+      "other_bad": 66,
+      "other_bad_flagged": 59,
+      "good": 15157,
+      "good_flagged": 53,
+      "true_joints_flagged": 2,
+      "subjects": 4
+    },
+    "25": {
+      "clips": 322,
+      "frames": 7962,
+      "swap": 146,
+      "swap_flagged": 146,
+      "other_bad": 39,
+      "other_bad_flagged": 32,
+      "good": 7748,
+      "good_flagged": 43,
+      "true_joints_flagged": 27,
+      "subjects": 4
+    }
+  }
+}

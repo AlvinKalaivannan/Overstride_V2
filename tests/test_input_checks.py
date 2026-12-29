@@ -121,6 +121,16 @@ def test_more_than_one_person_refuses_even_with_perfect_detection():
     assert "more than one person" in r.message
 
 
+def test_duplicate_boxes_warn_but_a_second_person_still_refuses():
+    d = np.ones(200, bool); d[:7] = False
+    m = {"frames_crowded": 7, "frames_multi_person": 0,
+         "duplicate_frames": list(range(7))}
+    assert check_person(d, m).status == WARN
+    assert check_person(d, {**m, "frames_multi_person": 1}).status == REFUSE
+    d[:60] = False
+    assert check_person(d, m).status == REFUSE
+
+
 def test_miss_bar_matches_the_design():
     assert MISS_REFUSE_FRAC == 0.20
 
@@ -284,10 +294,10 @@ def test_pre_decode_refuses_a_bad_clip_before_decoding():
     assert len(e.value.results) == 3        # all three refuse
 
 
-def test_post_detect_checks_run_both():
+def test_post_detect_checks_run_all_three():
     kp = _kp_at_azimuth(60.0)
     rs = post_detect_checks(kp, np.ones(len(kp), bool), {"frames_crowded": 0})
-    assert [r.name for r in rs] == ["person", "viewpoint"]
+    assert [r.name for r in rs] == ["person", "legs", "viewpoint"]
     assert verdict(rs) == PASS
 
 

@@ -27,7 +27,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from overstride.strides import (CYCLE_SIGNAL, MAX_COUNT_DIFF,  # noqa: E402
                                 MIN_KNEE_SWING_DEG, MIN_PLAUSIBLE_SHARE,
                                 MIN_STRIDES, N_POINTS, STRIDE_S_MAX,
-                                STRIDE_S_MIN, Strides, cv, cycle_events,
+                                STRIDE_S_MIN, Strides, cv, cycle_events, display,
                                 dominant_period, fill_short_gaps,
                                 normalize_stride, peaks_per_stride, segment,
                                 stride_average, swing_amplitude)
@@ -45,9 +45,13 @@ def knee_signal(n_cycles: float, period_s: float = 0.75, fps: float = FPS,
 
 
 def both_legs(n_cycles: float = 8, **kw) -> dict:
-    """`AnalysisResult.angles`-shaped input: the legs half a cycle apart."""
-    return {"l": {CYCLE_SIGNAL: knee_signal(n_cycles, **kw)},
-            "r": {CYCLE_SIGNAL: knee_signal(n_cycles, phase=0.5, **kw)}}
+    """`AnalysisResult.angles`-shaped input: the legs half a cycle apart.
+
+    In the FROZEN convention, where a flexed knee is negative -- which is what
+    `segment` receives from the pipeline.
+    """
+    return {"l": {CYCLE_SIGNAL: -knee_signal(n_cycles, **kw)},
+            "r": {CYCLE_SIGNAL: -knee_signal(n_cycles, phase=0.5, **kw)}}
 
 
 # ------------------------------------------------- the trigger itself ------
@@ -363,6 +367,80 @@ def test_the_recorded_bar_matches_the_measurement():
     assert d["n_clips"] == STRIDE_COUNT_CLIPS
     assert d["bar_met"] is STRIDE_COUNT_BAR_MET
     assert d["clips_passing_their_own_check"] == STRIDE_SELFCHECK_PASSED_N
-    assert STRIDE_SELFCHECK_PASSED_N < STRIDE_COUNT_CLIPS, (
-        "the self-check's screening value rests on one clip and must not be "
-        "claimed as evidence")
+    # every clip passes its own check, the miscounted one included -- so the
+    # check cannot be screening for a wrong count
+    assert STRIDE_SELFCHECK_PASSED_N == STRIDE_COUNT_CLIPS
+    assert STRIDE_COUNT_CLIPS_PASSED < STRIDE_SELFCHECK_PASSED_N
+
+
+# ------------------------------------ the sign, fixed 2026-11-10 -----------
+
+def _leg_frame(thigh_deg: float, knee_flexion_deg: float):
+    """One H36M frame: runner facing -x, left hip nearer the camera (-z),
+    image y down. A FLEXED knee swings the shank behind the thigh."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from synthetic_clip import H36M
+    kp = np.zeros((1, 17, 3))
+    kp[0, H36M["thorax"]] = [0, -500, 0]
+    th = np.radians(thigh_deg)
+    sh = np.radians(thigh_deg - knee_flexion_deg)
+    for s, z in (("l", -100.0), ("r", 100.0)):
+        hip = np.array([0.0, 20.0, z])
+        knee = hip + 420 * np.array([-np.sin(th), np.cos(th), 0])
+        kp[0, H36M[f"{s}_hip"]] = hip
+        kp[0, H36M[f"{s}_knee"]] = knee
+        kp[0, H36M[f"{s}_ankle"]] = knee + 400 * np.array(
+            [-np.sin(sh), np.cos(sh), 0])
+    return kp
+
+
+def test_the_frozen_convention_reads_a_flexed_knee_as_negative():
+    """The fact the display convention rests on, checked on the frozen code."""
+    pytest.importorskip("cv2")
+    from overstride.analyze import EST_UP
+    from phase15d_segments import segment_angles
+    a = segment_angles(_leg_frame(20.0, 70.0), "l", EST_UP)
+    assert float(a["thigh"][0]) == pytest.approx(20.0, abs=1e-6)
+    assert float(a["knee_from_segments"][0]) == pytest.approx(-70.0, abs=1e-6)
+    assert float(display(a["knee_from_segments"], CYCLE_SIGNAL)[0]) == (
+        pytest.approx(70.0, abs=1e-6))
+
+
+def test_the_cycle_event_is_peak_FLEXION_not_peak_extension():
+    """With pipeline-convention input, every event must sit where the knee is
+    MOST flexed -- the raw series' minimum. Before the fix it sat at the
+    maximum, the knee's most extended moment."""
+    legs = both_legs(8)
+    st = segment(legs, FPS)
+    raw = legs["l"][CYCLE_SIGNAL]
+    for i in st.events["l"]:
+        lo, hi = max(i - 5, 0), min(i + 6, raw.size)
+        assert raw[i] == pytest.approx(raw[lo:hi].min(), abs=1e-9)
+
+
+def test_display_leaves_thigh_and_trunk_alone():
+    x = np.array([1.0, -2.0, 3.0])
+    assert np.array_equal(display(x, "thigh"), x)
+    assert np.array_equal(display(x, "trunk"), x)
+    assert np.array_equal(display(x, CYCLE_SIGNAL), -x)
+
+
+def test_a_bent_knee_puts_the_ankle_behind_the_knee():
+    """Geometry, not an angle: a synthetic runner whose knee bent forwards
+    would satisfy any test that only read the angle back."""
+    pytest.importorskip("cv2")
+    from overstride.analyze import EST_UP
+    from phase15d_segments import H36M, sagittal_basis, segment_angles
+    from synthetic_clip import skeleton
+    kp = skeleton(90)
+    fwd, _up = sagittal_basis(kp, EST_UP)
+    for s in ("l", "r"):
+        flexion = display(segment_angles(kp, s, EST_UP)["knee_from_segments"],
+                          CYCLE_SIGNAL)
+        bent = np.abs(flexion) > 60.0
+        assert bent.any()
+        ahead = ((kp[:, H36M[f"{s}_ankle"]] - kp[:, H36M[f"{s}_knee"]])
+                 * fwd).sum(axis=1)
+        assert (ahead[bent] < 0).all(), "the knee bends backwards"
+        assert (flexion[bent] > 0).all()

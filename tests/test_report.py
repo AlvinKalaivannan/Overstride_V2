@@ -122,13 +122,17 @@ def test_each_reading_carries_its_stated_error(html, clip):
 def test_the_angles_are_the_ones_the_clip_was_built_with(clip):
     """A renderer that silently changed a number would pass every other test.
 
-    The synthetic runner's knee peaks at 35 + 32 = 67 deg and its thigh at
-    10 + 25 = 35, by construction in `scripts/synthetic_clip.py`.
+    The synthetic runner's knee peaks at 35 + 32 = 67 deg of flexion and its
+    thigh at 10 + 25 = 35, by construction in `scripts/synthetic_clip.py`.
+    The frozen convention reads that knee as -67; the report shows +67.
     """
     res, _f, _c = clip
     import numpy as np
+    from overstride.strides import display
     for side in ("l", "r"):
-        assert np.nanmax(res.series(side, "knee_from_segments")) == (
+        raw = res.series(side, "knee_from_segments")
+        assert np.nanmin(raw) == pytest.approx(-67.0, abs=0.2)
+        assert np.nanmax(display(raw, "knee_from_segments")) == (
             pytest.approx(67.0, abs=0.2))
         assert np.nanmax(res.series(side, "thigh")) == pytest.approx(
             35.0, abs=0.2)
@@ -152,7 +156,7 @@ def test_a_failed_segmentation_falls_back_to_per_frame_traces(clip):
     bad.ok = False
     bad.reasons = ["left leg: only 1 usable stride(s), fewer than 3"]
     out = render(res, strides=bad, checks=checks, frames=None)
-    assert "Strides were not segmented" in out
+    assert "not a stride average" in out
     assert "only 1 usable stride" in out
     assert "Stride cycles found" not in out
     assert "highest value in the clip" in out
@@ -161,7 +165,7 @@ def test_a_failed_segmentation_falls_back_to_per_frame_traces(clip):
 def test_no_strides_at_all_still_renders(clip):
     res, _frames, checks = clip
     out = render(res, strides=None, checks=checks, frames=None)
-    assert "no stride segmentation was run" in out
+    assert "Averaging was not asked for" in out
     assert "<title>" in out
 
 
@@ -215,7 +219,7 @@ def test_the_scope_section_says_what_is_not_measured(html):
 
 
 def test_the_budget_section_cites_its_sources(html):
-    assert "results/phase15_sealed.json" in html
+    assert "results/phase16a_fullframe.json" in html
     assert "pooled/detected/knee_from_segments/near/mae" in html
     assert "results/phase15e.json" in html
 
@@ -251,3 +255,58 @@ def test_it_declares_a_viewport_and_a_title(html):
     assert 'name="viewport"' in html
     assert "<title>Overstride measurement report" in html
     assert 'lang="en"' in html
+
+
+# ------------------------------------- Part B: how the error is worded ----
+
+def _row_b_figures():
+    b = load_budget()
+    return [c for c in b.cells if c.row == "B"]
+
+
+def test_no_plus_minus_precedes_a_row_b_figure(html):
+    """An MAE is not a symmetric band around the reading, so it never gets a
+    "±". Checked for every Row B cell, at every precision the page prints."""
+    for c in _row_b_figures():
+        for digits in (1, 2, 3):
+            fig = f"{c.value:.{digits}f}"
+            assert not re.search(r"±\s*(<[^>]+>\s*)*" + re.escape(fig), html), (
+                f"± precedes Row B {c.quantity} {c.limb} ({fig})")
+
+
+def test_the_reading_names_the_error_for_what_it_is(html):
+    assert html.count("typical error") >= 4
+    assert html.count("(mean absolute error, independent lab footage)") == 4
+
+
+def test_the_error_graphic_is_labelled_as_the_interval_of_the_figure(html):
+    assert html.count('class="ubar"') == html.count('class="ubar-key"') == 4
+    assert "95% interval of that error figure" in html
+    assert "It is not a range of the angle." in html
+
+
+def test_the_corrected_offset_wording_is_the_one_shown(html):
+    assert "between-subject differences" in html
+    assert "4.5-9.7°" in html
+    assert "17% (knee) and 11% (thigh)" in html
+    assert "largely a per-subject offset" not in html
+
+
+def test_the_phone_row_says_unmeasured_not_refused(html):
+    assert "for phone footage the true error has not been measured" in html
+    assert "refuse" not in html.split('id="budget"')[1].split("</section>")[0]
+
+
+def test_the_camera_note_sits_under_the_reading_by_default(html):
+    from overstride.report import CAMERA_NOTE
+    reading = html.split('<section id="reading">')[1].split("</section>")[0]
+    assert CAMERA_NOTE in reading
+    assert html.index('class="readings"') < html.index(CAMERA_NOTE)
+
+
+def test_the_camera_note_is_dropped_only_for_the_measured_camera(clip):
+    from overstride.report import CAMERA_NOTE
+    res, _frames, checks = clip
+    out = render(res, strides=None, checks=checks, frames=None,
+                 measured_camera=True)
+    assert CAMERA_NOTE not in out

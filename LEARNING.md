@@ -334,3 +334,9 @@ that opened this file, not a backfill.
   For the gate half, read on **covariate shift** and the difference between
   validation and test sets (Hastie, *ESL* §7.2 "Bias, Variance and Model
   Complexity", especially the distinction between tuning and test error).
+
+## 2026-12-28 — Duplicate detections: overlap, not direction
+- What it is: deciding whether two boxes are one person. IoU = intersection / union. Containment = intersection / smaller box, which stays high when a small box sits inside a big one.
+- Where it shows up here: `n_people` in `scripts/video_kinematics.py::detect_coco17`, refused by `overstride/checks.py::check_person`
+- Gap I had: proposed the sign of a skeleton dot product. That compares direction only, so two people running the same way also score positive.
+- Go deeper: Object Keypoint Similarity (OKS), https://cocodataset.org/#keypoints-eval

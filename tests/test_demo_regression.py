@@ -57,6 +57,12 @@ EXPECTED = {
                   "knee_from_segments": 12.964, "thigh": 8.032,
                   "n_video": 157, "n_detected": 157},
 }
+# The same two subjects through the demo's own setting, whole-frame detection:
+# the run behind results/phase16a_fullframe.json.
+WHOLE_FRAME = {
+    "Subject_17": {"knee_from_segments": 4.7518, "thigh": 3.481},
+    "Subject_2": {"knee_from_segments": 14.0809, "thigh": 6.8471},
+}
 ATOL = 1e-3
 
 movi_only = pytest.mark.skipif(
@@ -124,19 +130,24 @@ def _movi_reference(subject: str):
 
 
 @movi_only
-@pytest.mark.parametrize("subject", ["Subject_17", "Subject_2"])
-def test_demo_path_reproduces_the_sealed_numbers(subject):
-    """The demo path, end to end, must give the committed sealed MAEs."""
+@pytest.mark.parametrize("subject,crop", [
+    ("Subject_17", True), ("Subject_2", True),        # the sealed setting
+    ("Subject_17", False), ("Subject_2", False)])     # what the demo runs
+def test_demo_path_reproduces_the_measured_numbers(subject, crop):
+    """The demo path must give the sealed MAEs with the sealed detector
+    setting, and the re-measured ones with its own."""
     from phase15_checks import load_v3d  # noqa: F401  (import guard)
     from phase3_infer import load_model
     from phase7_inference_fix import CKPT_FOR
 
-    want = EXPECTED[subject]
+    want = EXPECTED[subject] | ({} if crop else WHOLE_FRAME[subject])
     frames, fps, ref, angle_mask = _movi_reference(subject)
     lifter = load_model(CKPT_FOR["coco"], "base")
     assert lifter is not None, "checkpoint missing"
 
-    res = analyze_frames(frames, fps, lifter, near_side=want["near_side"])
+    kw = {"crop": True} if crop else {}               # whole frame: default
+    res = analyze_frames(frames, fps, lifter, near_side=want["near_side"],
+                         **kw)
 
     # the resize must be a no-op here: PG1 is 800x600
     assert res.detector_min_size == SHORT_SIDE
@@ -157,12 +168,13 @@ def test_demo_path_reproduces_the_sealed_numbers(subject):
     for quantity, expected in (("knee_from_segments",
                                 want["knee_from_segments"]),
                                ("thigh", want["thigh"])):
-        est = res.series(side, quantity)[res.detected]
+        # every detected frame, misread legs included: that is what was sealed
+        est = res.angles_raw[side][quantity][res.detected]
         gt = ref_ang[side][quantity][res.detected]
         ok = np.isfinite(est) & np.isfinite(gt) & mask
         got = float(np.abs(est[ok] - gt[ok]).mean())
         assert got == pytest.approx(expected, abs=ATOL), (
-            f"{subject} {quantity}: demo path gives {got:.4f}, sealed test "
+            f"{subject} {quantity}: demo path gives {got:.4f}, "
             f"committed {expected:.4f}. The demo is no longer the pipeline the "
             f"error budget describes.")
 
@@ -257,10 +269,11 @@ def test_the_near_limb_measurement_is_recorded():
 def test_a_1080p_clip_runs_within_the_re_estimated_time():
     """[A1] A 1080p clip, after the resize, must hit the measured per-frame cost.
 
-    `results/phase16a_timing.json` measured 680.4 ms/frame for a 1080p clip
-    resized to short side 600. The ceiling here is 900 ms/frame -- 1.3x the
-    measurement -- so this fails on a regression (for instance the resize
-    silently not being applied, which costs 2.13x) but not on machine noise.
+    The ceiling is 1200 ms/frame, about 1.3x the 917-974 ms measured on
+    2026-12-28. It was 900, 1.3x the 680.4 ms in `phase16a_timing.json`, and was
+    raised by the operator: whole-frame search costs about 8% more, and the same
+    laptop ran the OLD crop path at 862-878 ms that day. It still fails if the
+    resize is silently not applied, which costs 2.13x, but not on machine noise.
     """
     import time
 
@@ -287,6 +300,6 @@ def test_a_1080p_clip_runs_within_the_re_estimated_time():
 
     assert res.detector_min_size == SHORT_SIDE, "the resize was not applied"
     assert res.resized_from == (1920, 1080)
-    assert ms < 900.0, (
-        f"{ms:.0f} ms/frame exceeds the 900 ms ceiling; "
-        f"results/phase16a_timing.json measured 680 ms/frame for this case")
+    assert ms < 1200.0, (
+        f"{ms:.0f} ms/frame exceeds the 1200 ms ceiling; "
+        f"it measured 917-974 ms/frame on 2026-12-28")

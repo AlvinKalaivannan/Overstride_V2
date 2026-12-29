@@ -171,7 +171,6 @@
   "subjects": {
     "Subject_1": {
       "near_limb": "l",
-      "n_video_frames": 206,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -428,16 +427,11 @@
             ]
           }
         },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
-        },
         "collinearity_r": 0.5487886291878151
       }
     },
     "Subject_10": {
       "near_limb": "l",
-      "n_video_frames": 243,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -694,16 +688,11 @@
             ]
           }
         },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
-        },
         "collinearity_r": 0.24891659916125883
       }
     },
     "Subject_11": {
       "near_limb": "l",
-      "n_video_frames": 441,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -960,16 +949,11 @@
             ]
           }
         },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
-        },
         "collinearity_r": 0.1912109816233114
       }
     },
     "Subject_12": {
       "near_limb": "l",
-      "n_video_frames": 432,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -1226,16 +1210,11 @@
             ]
           }
         },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
-        },
         "collinearity_r": -0.6425331036001583
       }
     },
     "Subject_13": {
       "near_limb": "r",
-      "n_video_frames": 275,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -1492,16 +1471,11 @@
             ]
           }
         },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
-        },
         "collinearity_r": 0.13115163443786323
       }
     },
     "Subject_15": {
       "near_limb": "r",
-      "n_video_frames": 241,
       "video_fps": 30.0,
       "resolution": [
         800,
@@ -1757,10 +1731,6 @@
               2.1781757442169876
             ]
           }
-        },
-        "regressors": {
-          "tilt": "anatomical pelvic tilt, mean(LFWT,RFWT) -> mean(LBWT,RBWT) against horizontal",
-          "trunk": "pelvis -> thorax against vertical, in the original reference's own convention"
         },
         "collinearity_r": 0.8097488469507023
       }
@@ -2045,5 +2015,28 @@
       -2.4795008083751977,
       6.206935540638515
     ]
+  },
+  "_per_subject_detail_removed": {
+    "date": "2026-11-10",
+    "rule": "MoVi per-subject values describing the participant or the recording were removed; per-subject error of the method is kept. Aggregates are across subjects, never keyed by one, and omitted at n < 3. See scripts/redact_movi_per_subject.py.",
+    "fields": {
+      "subjects/<S>/h3/regressors": {
+        "category": "posture",
+        "n_subjects": 6,
+        "aggregate": "not aggregated: frame indices / protocol"
+      },
+      "subjects/<S>/n_video_frames": {
+        "category": "recording",
+        "n_subjects": 6,
+        "aggregate": {
+          "value": {
+            "min": 206.0,
+            "median": 259.0,
+            "max": 441.0,
+            "n": 6
+          }
+        }
+      }
+    }
   }
 }
