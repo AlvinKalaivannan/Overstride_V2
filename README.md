@@ -12,6 +12,14 @@ lose.**
 
 ---
 
+## Demo
+
+[![Watch the Overstride demo](figures/overstride-thumbnail.png)](https://www.youtube.com/watch?v=5af0mqYFZwc)
+
+A 4-minute walkthrough of the video tool: running it on a phone clip, how the
+pipeline works, and how far off its angles are. The tool measures knee and thigh
+angles only.
+
 ## The finding
 
 Moving from marker-based motion capture to monocular video costs **0.027 to
